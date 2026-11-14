@@ -385,11 +385,13 @@ class MNPRCP_Portal_Content {
 	/**
 	 * Make a title for sections without a title field, e.g. "The Fleece – 5 Dec 2026".
 	 *
+	 * Public since 1.2.0 (used by the abilities).
+	 *
 	 * @param array $section Section definition.
 	 * @param array $values  Clean values.
 	 * @return string
 	 */
-	private static function auto_title( array $section, array $values ) {
+	public static function auto_title( array $section, array $values ) {
 		$parts = array();
 		foreach ( $section['fields'] as $field ) {
 			$v = isset( $values[ $field['name'] ] ) ? $values[ $field['name'] ] : '';

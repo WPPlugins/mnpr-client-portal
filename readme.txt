@@ -4,7 +4,7 @@ Tags: client portal, frontend editing, custom fields, front end, agency
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,7 @@ Everything is set up in one place, with no code, no extra plugins and no pages t
 * **Coming soon mode.** Hide the site behind a simple holding page, or one of your own pages, while it's built. Logged-in editors and portal users still see the real site, and a private link lets others preview it.
 * **Cache clearing.** Common caching plugins are cleared when clients save, so changes show straight away.
 * **Contact email routing.** Send form plugin emails to an address your client manages in Site details.
+* **AI agent ready.** Set up in minutes, or ask your AI agent to do it for you. On WordPress 6.9 and later, agents connected through the MCP Adapter can set up sections and fields, fill in Site details and add content. Only administrators can use this, and every change gets the same checks as the admin screens.
 * **Export and import** setups between sites, plus WP-CLI commands.
 * **Translation-ready** and accessible, with suggested privacy policy text.
 
@@ -90,7 +91,7 @@ There are four ways: automatic display on each item's page, the two blocks, shor
 = What are the shortcodes? =
 
 * `[mnprcp_list section="events" show="upcoming"]` lists a section's items. Options: show (all, upcoming, past), layout (list, cards), limit, fields, image, link, empty.
-* `[mnprcp_field name="venue"]` shows one field of the current item. Add post_id="123" to show it from another item.
+* `[mnprcp_field name="venue"]` shows one field of the current item. Add `post_id="123"` to show it from another item.
 * `[mnprcp_site name="phone"]` shows a Site detail anywhere.
 
 = Can I use it in my theme templates? =
@@ -109,6 +110,10 @@ Yes. When adding a section, choose "Use an existing content type". Any existing 
 
 Your posts and their values are always kept. The plugin's settings are only removed if you first tick "Also delete the portal setup, appearance settings and Site details" under Client Portal → Tools.
 
+= Can an AI agent set it up for me? =
+
+Yes, on WordPress 6.9 and later. The plugin registers its own abilities with the WordPress Abilities API, so an AI agent connected to your site through the MCP Adapter plugin can see the setup, apply a starter, add, change and remove sections and fields, fill in Site details, add and edit entries, change the portal's appearance and switch Coming soon mode. Only administrators can use them. Every change goes through the same checks as the admin screens, anything that removes something needs a confirmation, and content is never deleted: removed sections and fields keep their stored values, and entries go to the bin.
+
 = Is it translation-ready? =
 
 Yes. All text can be translated, and a translation template is included in the languages folder.
@@ -125,6 +130,11 @@ Yes. All text can be translated, and a translation template is included in the l
 
 == Changelog ==
 
+= 1.2.0 =
+* New: AI agent support. On WordPress 6.9 and later, AI agents (for example through the MCP Adapter) can set up the portal and add content using the plugin's abilities. Administrators only; every change is checked like the admin screens, and removals need a confirmation.
+* New: developer methods `MNPRCP_Config::stored()` and `MNPRCP_Settings::update()`, and the `mnprcp_abilities` filter for add-ons.
+* Fixed: the `post_id` shortcode example in the readme showed curly quotes on WordPress.org.
+
 = 1.1.1 =
 * Security: setup JSON from the builder, imports and setup files is sanitised as soon as it's decoded.
 * Security: event data for search engines escapes tags inside its script block.
@@ -140,6 +150,9 @@ Yes. All text can be translated, and a translation template is included in the l
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds AI agent support: on WordPress 6.9 and later, agents can set up the portal and add content.
 
 = 1.0.0 =
 First public release.

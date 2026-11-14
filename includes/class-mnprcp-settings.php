@@ -69,6 +69,68 @@ class MNPRCP_Settings {
 	}
 
 	/**
+	 * Change some settings, checking each one. Settings that fail a check keep
+	 * their current value and are described in the errors.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param array $changes Any of portal_name, login_text, accent, logo, slug (unslashed).
+	 * @return array{settings:array,errors:string[]}
+	 */
+	public static function update( array $changes ) {
+		$current = self::all();
+		$new     = array();
+		$errors  = array();
+
+		if ( array_key_exists( 'portal_name', $changes ) ) {
+			$new['portal_name'] = sanitize_text_field( (string) $changes['portal_name'] );
+		}
+		if ( array_key_exists( 'login_text', $changes ) ) {
+			$new['login_text'] = sanitize_text_field( (string) $changes['login_text'] );
+		}
+		if ( array_key_exists( 'accent', $changes ) ) {
+			$accent = sanitize_hex_color( (string) $changes['accent'] );
+			if ( $accent ) {
+				$new['accent'] = $accent;
+			} else {
+				$errors[] = __( 'The accent colour wasn\'t a valid colour, so it wasn\'t changed.', 'mnpr-client-portal' );
+			}
+		}
+		if ( array_key_exists( 'logo', $changes ) ) {
+			$logo = absint( $changes['logo'] );
+			if ( $logo && ! wp_attachment_is_image( $logo ) ) {
+				$logo     = 0;
+				$errors[] = __( 'The logo must be an image.', 'mnpr-client-portal' );
+			}
+			$new['logo'] = $logo;
+		}
+		if ( array_key_exists( 'slug', $changes ) ) {
+			$slug = sanitize_title( (string) $changes['slug'] );
+			if ( '' === $slug ) {
+				$slug = 'portal';
+			}
+			$taken = get_page_by_path( $slug ) || post_type_exists( $slug ) || in_array( $slug, array( 'wp-admin', 'wp-content', 'wp-includes', 'wp-json', 'feed' ), true );
+			if ( $slug !== $current['slug'] && $taken ) {
+				/* translators: %s: address slug. */
+				$errors[] = sprintf( __( '"%s" is already used on this site, so the portal address wasn\'t changed.', 'mnpr-client-portal' ), $slug );
+				$slug     = $current['slug'];
+			}
+			$new['slug'] = $slug;
+		}
+
+		$stored = get_option( self::OPTION, array() );
+		update_option( self::OPTION, array_merge( is_array( $stored ) ? $stored : array(), $current, $new ) );
+		if ( isset( $new['slug'] ) && $new['slug'] !== $current['slug'] ) {
+			update_option( 'mnprcp_flush_rewrites', 1, false );
+		}
+
+		return array(
+			'settings' => array_intersect_key( self::all(), self::defaults() ),
+			'errors'   => $errors,
+		);
+	}
+
+	/**
 	 * The name shown at the top of the portal.
 	 *
 	 * @return string

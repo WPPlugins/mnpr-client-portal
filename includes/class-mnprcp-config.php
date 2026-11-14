@@ -65,6 +65,57 @@ class MNPRCP_Config {
 	}
 
 	/**
+	 * The saved setup, validated but without add-ons' changes from the
+	 * mnprcp_config filter. Used when editing the setup, so sections an add-on
+	 * adds on the fly are never saved into it.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return array
+	 */
+	public static function stored() {
+		$stored = get_option( self::OPTION, array() );
+		$result = MNPRCP_Validator::validate( is_array( $stored ) ? $stored : array() );
+		return $result['config'];
+	}
+
+	/**
+	 * Find a section by its key in a given setup.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param array  $config Setup.
+	 * @param string $key    Section key.
+	 * @return array|null
+	 */
+	public static function section_from( array $config, $key ) {
+		foreach ( $config['sections'] as $section ) {
+			if ( $section['key'] === $key ) {
+				return $section;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Find the section that manages a post type in a given setup.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param array  $config    Setup.
+	 * @param string $post_type Post type name.
+	 * @return array|null
+	 */
+	public static function section_for_post_type_from( array $config, $post_type ) {
+		foreach ( $config['sections'] as $section ) {
+			if ( $section['post_type'] === $post_type ) {
+				return $section;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Validate and save a setup.
 	 *
 	 * @param array $config Raw setup.

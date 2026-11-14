@@ -44,6 +44,7 @@ final class MNPRCP_Plugin {
 		MNPRCP_Blocks::init();
 		MNPRCP_Site_Tools::init();
 		MNPRCP_Coming_Soon::init();
+		MNPRCP_Abilities::init();
 		add_action( 'init', array( __CLASS__, 'maybe_upgrade' ), 1 );
 
 		if ( is_admin() ) {

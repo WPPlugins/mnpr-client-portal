@@ -96,40 +96,18 @@ class MNPRCP_Admin_Settings {
 		}
 		check_admin_referer( 'mnprcp_save_appearance' );
 
-		$current = MNPRCP_Settings::all();
 		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- each value is unslashed and sanitised.
-		$new = array(
-			'portal_name' => isset( $_POST['portal_name'] ) ? sanitize_text_field( wp_unslash( $_POST['portal_name'] ) ) : '',
-			'login_text'  => isset( $_POST['login_text'] ) ? sanitize_text_field( wp_unslash( $_POST['login_text'] ) ) : '',
-			'accent'      => isset( $_POST['accent'] ) ? sanitize_hex_color( wp_unslash( $_POST['accent'] ) ) : '',
-			'logo'        => isset( $_POST['logo'] ) ? absint( $_POST['logo'] ) : 0,
-			'slug'        => isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : '',
+		$result = MNPRCP_Settings::update(
+			array(
+				'portal_name' => isset( $_POST['portal_name'] ) ? sanitize_text_field( wp_unslash( $_POST['portal_name'] ) ) : '',
+				'login_text'  => isset( $_POST['login_text'] ) ? sanitize_text_field( wp_unslash( $_POST['login_text'] ) ) : '',
+				'accent'      => isset( $_POST['accent'] ) ? sanitize_hex_color( wp_unslash( $_POST['accent'] ) ) : '',
+				'logo'        => isset( $_POST['logo'] ) ? absint( $_POST['logo'] ) : 0,
+				'slug'        => isset( $_POST['slug'] ) ? sanitize_title( wp_unslash( $_POST['slug'] ) ) : '',
+			)
 		);
 		// phpcs:enable
-
-		$errors = array();
-		if ( ! $new['accent'] ) {
-			$new['accent'] = $current['accent'];
-			$errors[]      = __( 'The accent colour wasn\'t a valid colour, so it wasn\'t changed.', 'mnpr-client-portal' );
-		}
-		if ( $new['logo'] && ! wp_attachment_is_image( $new['logo'] ) ) {
-			$new['logo'] = 0;
-			$errors[]    = __( 'The logo must be an image.', 'mnpr-client-portal' );
-		}
-		if ( '' === $new['slug'] ) {
-			$new['slug'] = 'portal';
-		}
-		$taken = get_page_by_path( $new['slug'] ) || post_type_exists( $new['slug'] ) || in_array( $new['slug'], array( 'wp-admin', 'wp-content', 'wp-includes', 'wp-json', 'feed' ), true );
-		if ( $new['slug'] !== $current['slug'] && $taken ) {
-			/* translators: %s: address slug. */
-			$errors[]    = sprintf( __( '"%s" is already used on this site, so the portal address wasn\'t changed.', 'mnpr-client-portal' ), $new['slug'] );
-			$new['slug'] = $current['slug'];
-		}
-
-		update_option( MNPRCP_Settings::OPTION, array_merge( $current, $new ) );
-		if ( $new['slug'] !== $current['slug'] ) {
-			update_option( 'mnprcp_flush_rewrites', 1, false );
-		}
+		$errors = $result['errors'];
 
 		if ( $errors ) {
 			MNPRCP_Admin::flash( 'error', __( 'Saved, with these exceptions:', 'mnpr-client-portal' ), $errors );
