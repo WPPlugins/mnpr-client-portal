@@ -52,6 +52,7 @@ final class MNPRCP_Plugin {
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-setup.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-settings.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-tools.php';
+			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-pro.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-display.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-coming-soon.php';
 			MNPRCP_Admin::init();

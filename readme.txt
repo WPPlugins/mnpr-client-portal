@@ -4,7 +4,7 @@ Tags: client portal, frontend editing, custom fields, front end, agency
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,10 @@ Yes. All text can be translated, and a translation template is included in the l
 
 == Changelog ==
 
+= 1.2.1 =
+* New: Client Portal → Go Pro, a short page about the Pro add-on. It's hidden once Pro is active, and the mnprcp_show_go_pro filter hides it on client sites.
+* Fixed: the update-appearance and update-coming-soon abilities now accept a call with no settings.
+
 = 1.2.0 =
 * New: AI agent support. On WordPress 6.9 and later, AI agents (for example through the MCP Adapter) can set up the portal and add content using the plugin's abilities. Administrators only; every change is checked like the admin screens, and removals need a confirmation.
 * New: developer methods `MNPRCP_Config::stored()` and `MNPRCP_Settings::update()`, and the `mnprcp_abilities` filter for add-ons.
@@ -150,6 +154,9 @@ Yes. All text can be translated, and a translation template is included in the l
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Adds a Go Pro page to the Client Portal menu and a small fix for AI agents.
 
 = 1.2.0 =
 Adds AI agent support: on WordPress 6.9 and later, agents can set up the portal and add content.

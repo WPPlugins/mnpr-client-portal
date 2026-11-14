@@ -35,6 +35,7 @@ class MNPRCP_Admin {
 		MNPRCP_Admin_Setup::init();
 		MNPRCP_Admin_Settings::init();
 		MNPRCP_Admin_Tools::init();
+		MNPRCP_Admin_Pro::init();
 		MNPRCP_Admin_Coming_Soon::init();
 	}
 

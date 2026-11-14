@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MNPR Client Portal
  * Description:       Give clients a branded portal to manage their own site content, without wp-admin.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            MNPR Web
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MNPRCP_VERSION', '1.2.0' );
+define( 'MNPRCP_VERSION', '1.2.1' );
 define( 'MNPRCP_FILE', __FILE__ );
 define( 'MNPRCP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'MNPRCP_URL', plugin_dir_url( __FILE__ ) );

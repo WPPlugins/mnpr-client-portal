@@ -145,3 +145,12 @@
 .mnprcp-check-strong { font-weight: 600; font-size: 14px; }
 .mnprcp-copy-row input { width: 100%; }
 .mnprcp-card + .mnprcp-card { margin-top: 16px; }
+
+/* Go Pro screen */
+.mnprcp-go-pro .mnprcp-card { max-width: 760px; }
+.mnprcp-pro-list { margin: 0; padding: 0; list-style: none; }
+.mnprcp-pro-list li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #f0f0f1; margin: 0; line-height: 1.5; }
+.mnprcp-pro-list li:first-child { border-top: 0; padding-top: 0; }
+.mnprcp-pro-list .dashicons { color: #2271b1; flex: 0 0 20px; margin-top: 1px; }
+.mnprcp-pro-buy .mnprcp-pro-price { font-size: 15px; font-weight: 600; margin-top: 0; }
+.mnprcp-pro-buy .button-hero .dashicons { font-size: 16px; width: 16px; height: 16px; vertical-align: middle; margin-left: 4px; }
