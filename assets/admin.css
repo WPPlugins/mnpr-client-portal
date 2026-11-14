@@ -1,0 +1,147 @@
+/* MNPR Client Portal – admin screens */
+.mnprcp-wrap { max-width: 1200px; }
+.mnprcp-wrap [hidden] { display: none !important; }
+.mnprcp-head { display: flex; align-items: center; gap: 12px; margin: 10px 0 16px; }
+.mnprcp-head h1 { margin: 0; padding: 0; }
+.mnprcp-head .button .dashicons { font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
+.mnprcp-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 16px 20px; margin-bottom: 16px; }
+.mnprcp-card h2 { margin: 0 0 12px; font-size: 1.15em; }
+.mnprcp-narrow { max-width: 760px; }
+.mnprcp-error-list { list-style: disc; margin: 0 0 8px 20px; }
+
+/* Welcome and starters */
+.mnprcp-welcome { background: #fff; border: 1px solid #dcdcde; border-left: 4px solid #2271b1; border-radius: 6px; padding: 16px 20px; margin-bottom: 20px; }
+.mnprcp-welcome h2 { margin-top: 0; }
+.mnprcp-preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+.mnprcp-preset { border: 1px solid #dcdcde; border-radius: 6px; padding: 14px 16px; background: #f6f7f7; display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.mnprcp-preset-group { margin: 20px 0 0; font-size: 14px; }
+.mnprcp-preset-group:first-of-type { margin-top: 12px; }
+.mnprcp-preset h3 { margin: 0; }
+.mnprcp-preset p { margin: 0; flex: 1; }
+.mnprcp-preset .button { align-self: flex-start; }
+.mnprcp-confirm { font-size: 13px; }
+.mnprcp-presets-later { margin-top: 24px; }
+.mnprcp-presets-later summary { cursor: pointer; font-weight: 600; }
+
+/* Builder layout */
+.mnprcp-cols { display: grid; grid-template-columns: 240px 1fr; gap: 20px; align-items: start; }
+.mnprcp-nav { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 12px; position: sticky; top: 46px; }
+.mnprcp-nav h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #646970; margin: 0 0 8px; }
+.mnprcp-nav-list { margin: 0 0 8px; padding: 0; list-style: none; }
+.mnprcp-nav-list li { display: flex; align-items: center; gap: 4px; border-radius: 4px; margin: 0 0 2px; background: #fff; }
+.mnprcp-nav-list li.is-current { background: #f0f6fc; box-shadow: inset 3px 0 0 #2271b1; }
+.mnprcp-nav-list button { flex: 1; text-align: left; background: none; border: 0; padding: 8px 6px; cursor: pointer; font-size: 14px; color: #1d2327; }
+.mnprcp-nav-list li.is-current button { font-weight: 600; color: #2271b1; }
+.mnprcp-nav-site { border-top: 1px solid #dcdcde; padding-top: 8px; margin-top: 8px; }
+.mnprcp-nav-site .dashicons { font-size: 16px; width: 16px; height: 16px; vertical-align: text-bottom; }
+.mnprcp-add-section, .mnprcp-add-field { display: inline-flex !important; align-items: center; gap: 4px; }
+.mnprcp-add-section .dashicons, .mnprcp-add-field .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.mnprcp-handle { cursor: grab; color: #8c8f94; flex: none; }
+.mnprcp-badge { display: inline-block; background: #dcdcde; color: #50575e; border-radius: 10px; padding: 0 7px; font-size: 11px; font-weight: 600; margin-left: 4px; }
+.mnprcp-loading { color: #646970; }
+
+/* Controls */
+.mnprcp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.mnprcp-ctl { margin-bottom: 12px; }
+.mnprcp-ctl > label { display: block; font-weight: 600; margin-bottom: 4px; }
+.mnprcp-ctl input[type=text], .mnprcp-ctl input[type=number], .mnprcp-ctl select, .mnprcp-ctl textarea { width: 100%; max-width: 100%; }
+.mnprcp-ctl input.small { max-width: 260px; }
+.mnprcp-ctl .description { margin-top: 4px; }
+.mnprcp-ctl input.mnprcp-warn + .description { color: #8a5a00; }
+.mnprcp-check > label { font-weight: 400; display: inline-flex; align-items: center; gap: 6px; }
+.mnprcp-fs { border: 0; border-top: 1px solid #f0f0f1; padding: 12px 0 0; margin: 12px 0 0; }
+.mnprcp-fs legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.mnprcp-inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; margin-bottom: 10px; }
+.mnprcp-link-danger { color: #b32d2e !important; }
+.mnprcp-danger { color: #fff !important; background: #b32d2e !important; border-color: #b32d2e !important; }
+.mnprcp-confirm-box { border: 1px solid #f0c33c; background: #fcf9e8; padding: 10px 14px; border-radius: 4px; margin-top: 12px; }
+.mnprcp-confirm-box p { margin-top: 0; }
+
+/* Field cards */
+.mnprcp-flist { margin-bottom: 10px; }
+.mnprcp-empty { color: #646970; font-style: italic; }
+.mnprcp-fcard { border: 1px solid #dcdcde; border-radius: 4px; margin-bottom: 6px; background: #fff; }
+.mnprcp-fcard.is-open { border-color: #2271b1; box-shadow: 0 0 0 1px #2271b1; }
+.mnprcp-fhead { display: flex; align-items: center; gap: 6px; padding: 6px 10px; }
+.mnprcp-ftitle { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 4px 0; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: #1d2327; }
+.mnprcp-ftitle code { font-size: 12px; background: #f0f0f1; padding: 1px 5px; border-radius: 3px; }
+.mnprcp-type { color: #646970; font-size: 12px; }
+.mnprcp-req { color: #b32d2e; font-weight: 700; }
+.mnprcp-factions { display: flex; gap: 12px; flex: none; }
+.mnprcp-fbody { padding: 12px 14px 4px; border-top: 1px solid #f0f0f1; background: #fbfbfc; }
+.mnprcp-settings { border-top: 1px dashed #dcdcde; padding-top: 10px; margin-top: 4px; }
+.mnprcp-sub { border-left: 3px solid #c3c4c7; padding: 4px 0 4px 14px; margin: 8px 0 12px; }
+.mnprcp-sub h3 { margin: 4px 0 8px; font-size: 13px; }
+.ui-sortable-helper { box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.ui-sortable-placeholder { visibility: visible !important; border: 2px dashed #c3c4c7; background: #f6f7f7; border-radius: 4px; }
+
+/* Save bar */
+.mnprcp-savebar { position: sticky; bottom: 0; z-index: 10; background: #f0f0f1; border-top: 1px solid #dcdcde; padding: 12px 0; margin-top: 8px; display: flex; align-items: center; gap: 12px; }
+.mnprcp-dirty { color: #8a5a00; font-weight: 600; }
+
+/* Appearance */
+.mnprcp-logo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mnprcp-logo-preview img { max-height: 70px; width: auto; border: 1px solid #dcdcde; border-radius: 4px; padding: 6px; background: #fff; }
+.mnprcp-slug { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.mnprcp-slug input { width: 180px !important; }
+.mnprcp-roles td, .mnprcp-roles th { vertical-align: middle; }
+
+/* "Use on your site" panels and copy snippets */
+.mnprcp-use { border: 1px solid #c5d9ed; background: #f6fafd; border-radius: 4px; margin: 14px 0 4px; }
+.mnprcp-use > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; color: #135e96; list-style: none; display: flex; align-items: center; gap: 6px; }
+.mnprcp-use > summary::-webkit-details-marker { display: none; }
+.mnprcp-use > summary::before { content: "\f475"; font-family: dashicons; font-weight: 400; font-size: 18px; line-height: 1; }
+.mnprcp-use > summary::after { content: "\f347"; font-family: dashicons; font-weight: 400; margin-left: auto; transition: transform .15s; }
+.mnprcp-use[open] > summary::after { transform: rotate(180deg); }
+.mnprcp-use > summary:focus-visible { outline: 2px solid #2271b1; outline-offset: -2px; }
+.mnprcp-use-body { padding: 4px 12px 10px; border-top: 1px solid #c5d9ed; }
+.mnprcp-use-body > .description { margin: 8px 0 0; }
+.mnprcp-use-more { margin: 10px 0 0; }
+.mnprcp-use-sub { margin: 10px 0 0; }
+.mnprcp-snip { display: grid; grid-template-columns: 150px 1fr; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e3edf6; }
+.mnprcp-snip:last-of-type { border-bottom: 0; }
+.mnprcp-snip-label { font-weight: 600; color: #1d2327; }
+.mnprcp-snip-code { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mnprcp-snip code { background: #fff; border: 1px solid #dcdcde; border-radius: 3px; padding: 3px 7px; font-size: 12.5px; overflow-x: auto; white-space: nowrap; max-width: 100%; user-select: all; }
+.mnprcp-snip-note { grid-column: 2; color: #646970; font-size: 12.5px; }
+.mnprcp-copy { flex: none; }
+.mnprcp-copy.is-copied { color: #00a32a !important; border-color: #00a32a !important; }
+.mnprcp-snip-inline { display: inline-flex; grid-template-columns: none; padding: 0; border: 0; gap: 8px; max-width: 100%; }
+
+/* Displaying content screen */
+.mnprcp-display .mnprcp-lead { font-size: 14px; max-width: 760px; }
+.mnprcp-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 16px 0 20px; max-width: 1100px; }
+.mnprcp-way { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 12px 16px; }
+.mnprcp-way h2 { font-size: 14px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+.mnprcp-way h2 .dashicons { color: #2271b1; }
+.mnprcp-way p { margin: 0; color: #50575e; }
+.mnprcp-display-section { max-width: 1100px; }
+.mnprcp-display-section h3 { font-size: 13px; margin: 16px 0 8px; }
+.mnprcp-display-meta { color: #50575e; margin-top: -4px; }
+.mnprcp-display-lists { margin: 0; }
+.mnprcp-display-lists li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.mnprcp-display-table td { vertical-align: middle; }
+.mnprcp-col-tick { width: 90px; text-align: center !important; }
+.mnprcp-col-tick .dashicons-yes { color: #00a32a; }
+.mnprcp-ref dt { margin-top: 10px; }
+.mnprcp-ref dd { margin: 4px 0 0 0; color: #50575e; line-height: 2; }
+
+@media (max-width: 960px) {
+	.mnprcp-cols { grid-template-columns: 1fr; }
+	.mnprcp-nav { position: static; }
+	.mnprcp-row { grid-template-columns: 1fr; }
+	.mnprcp-snip { grid-template-columns: 1fr; }
+	.mnprcp-snip-note { grid-column: 1; }
+}
+
+/* Coming soon */
+.mnprcp-wrap > .mnprcp-lead { font-size: 14px; max-width: 760px; }
+.mnprcp-h2 { font-size: 1.15em; margin: 24px 0 12px; padding-top: 16px; border-top: 1px solid #f0f0f1; }
+.mnprcp-card > .mnprcp-h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.mnprcp-legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.mnprcp-ctl label input[type=radio], .mnprcp-ctl label input[type=checkbox] { margin-top: 0; }
+.mnprcp-indent { margin: 6px 0 0 24px; }
+.mnprcp-indent select { max-width: 420px; }
+.mnprcp-check-strong { font-weight: 600; font-size: 14px; }
+.mnprcp-copy-row input { width: 100%; }
+.mnprcp-card + .mnprcp-card { margin-top: 16px; }

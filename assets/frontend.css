@@ -1,0 +1,42 @@
+/* MNPR Client Portal – website output. Kept light so it takes on the theme's look. */
+.mnprcp-dl { margin: 1em 0; padding: 0; }
+.mnprcp-dl-row { display: flex; flex-wrap: wrap; gap: 0 .75em; padding: .4em 0; border-bottom: 1px solid rgba(127, 127, 127, .2); }
+.mnprcp-dl-row:last-child { border-bottom: 0; }
+.mnprcp-dl dt { font-weight: 600; min-width: 9em; margin: 0; }
+.mnprcp-dl dd { margin: 0; flex: 1; min-width: 12em; }
+.mnprcp-dl dd > :first-child { margin-top: 0; }
+.mnprcp-dl dd > :last-child { margin-bottom: 0; }
+.mnprcp-listing .mnprcp-dl { margin: .4em 0 0; font-size: .95em; }
+.mnprcp-listing .mnprcp-dl-row { padding: .15em 0; border: 0; }
+.mnprcp-listing .mnprcp-dl dt { min-width: 7em; }
+
+.mnprcp-items { list-style: none; margin: 1em 0; padding: 0; }
+.mnprcp-layout-list .mnprcp-item { display: flex; gap: 1em; align-items: flex-start; padding: 1em 0; border-bottom: 1px solid rgba(127, 127, 127, .25); }
+.mnprcp-layout-list .mnprcp-item:last-child { border-bottom: 0; }
+.mnprcp-layout-list .mnprcp-item-image { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; display: block; }
+.mnprcp-layout-cards .mnprcp-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25em; }
+.mnprcp-layout-cards .mnprcp-item { border: 1px solid rgba(127, 127, 127, .25); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.mnprcp-layout-cards .mnprcp-item-image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.mnprcp-layout-cards .mnprcp-item-body { padding: 1em; }
+.mnprcp-item-media { flex: none; display: block; }
+.mnprcp-item-body { flex: 1; min-width: 0; }
+.mnprcp-item-title { margin: 0; font-size: 1.15em; line-height: 1.3; }
+.mnprcp-empty p { opacity: .8; }
+
+.mnprcp-gallery { list-style: none; margin: 1em 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .5em; }
+.mnprcp-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 4px; }
+.mnprcp-list-simple { margin: 0; padding-left: 1.2em; }
+.mnprcp-table { width: 100%; border-collapse: collapse; margin: .5em 0; }
+.mnprcp-table th, .mnprcp-table td { text-align: left; padding: .45em .6em; border-bottom: 1px solid rgba(127, 127, 127, .25); vertical-align: top; }
+.mnprcp-video { position: relative; aspect-ratio: 16 / 9; }
+.mnprcp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mnprcp-image { max-width: 100%; height: auto; }
+.mnprcp-label { font-weight: 600; }
+.mnprcp-notice { padding: .75em 1em; border: 1px dashed #c3c4c7; font-size: .9em; }
+
+@media (max-width: 600px) {
+	.mnprcp-table thead { display: none; }
+	.mnprcp-table tr { display: block; border-bottom: 1px solid rgba(127, 127, 127, .25); padding: .4em 0; }
+	.mnprcp-table td { display: flex; gap: .5em; border: 0; padding: .2em 0; }
+	.mnprcp-table td::before { content: attr(data-label); font-weight: 600; min-width: 7em; }
+}

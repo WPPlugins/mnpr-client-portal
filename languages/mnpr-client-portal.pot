@@ -1,0 +1,2420 @@
+# Copyright (C) 2026 MNPR Web
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: MNPR Client Portal 1.1.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/mnpr-client-portal\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-13T11:52:16+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Generator: xgettext\n"
+"X-Domain: mnpr-client-portal\n"
+
+#. Name of the plugin
+#: mnpr-client-portal.php
+msgid "MNPR Client Portal"
+msgstr ""
+
+#. Description of the plugin
+#: mnpr-client-portal.php
+msgid "Give clients a branded portal to manage their own site content, without wp-admin."
+msgstr ""
+
+#. Author of the plugin
+#: mnpr-client-portal.php
+msgid "MNPR Web"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:32
+#: includes/admin/class-mnprcp-admin-coming-soon.php:61
+#: includes/admin/class-mnprcp-admin-settings.php:95
+#: includes/admin/class-mnprcp-admin-settings.php:217
+#: includes/admin/class-mnprcp-admin-setup.php:359
+#: includes/admin/class-mnprcp-admin-setup.php:403
+#: includes/admin/class-mnprcp-admin-tools.php:35
+#: includes/admin/class-mnprcp-admin-tools.php:52
+#: includes/admin/class-mnprcp-admin-tools.php:189
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:43
+msgid "Choose a published page to show, or the plain holding page is used."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:46
+msgid "Saved, with this to check:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:48
+msgid "Coming soon is off. The website is open to everyone."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:48
+msgid "Coming soon is on. Visitors now see the holding page; you still see the real site."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:50
+msgid "Coming soon settings saved."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:65
+msgid "New preview link made. The old link no longer works."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:88
+#: includes/admin/class-mnprcp-admin-settings.php:61
+#: includes/admin/class-mnprcp-admin-setup.php:220
+#: includes/portal/class-mnprcp-form.php:298
+#: includes/portal/class-mnprcp-form.php:335
+#: includes/portal/class-mnprcp-portal-view.php:97 templates/edit.php:90
+msgid "Remove"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:111
+#: includes/admin/class-mnprcp-admin.php:73
+#: includes/frontend/class-mnprcp-coming-soon.php:321
+msgid "Coming soon"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:113
+msgid "Hide the website behind a holding page while it's being built or worked on. The portal keeps working, and anyone logged in who edits the site or uses the portal still sees the real website."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:120
+msgid "Show the holding page to visitors"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:121
+msgid "Turn this off when the website is ready to go live."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:125
+msgid "Why it's hidden"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:126
+msgid "Coming soon: the website hasn't launched yet"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:127
+msgid "Maintenance: the website is live but briefly closed for work"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:128
+msgid "Maintenance tells search engines to come back later, so a live site keeps its place in search results. Use it only for short breaks."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:132
+msgid "What visitors see"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:133
+msgid "A simple holding page, set up below"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:134
+msgid "One of the website's own pages (for a page designed with your theme or page builder)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:136
+msgid "Page to show"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:138
+msgid "Choose a published page…"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:143
+msgid "Every address on the site shows this page to visitors."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:147
+msgid "Simple holding page"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:150
+#: includes/class-mnprcp-presets.php:272
+msgid "Name"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:152
+msgid "Shown large at the top. With a logo, it's used as the logo's text for screen readers. Blank uses the site title."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:156
+#: includes/admin/class-mnprcp-admin-settings.php:52
+#: includes/class-mnprcp-presets.php:134
+msgid "Logo"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:157
+#: includes/admin/class-mnprcp-admin-settings.php:60
+msgid "Choose logo"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:158
+msgid "Optional. A PNG with a transparent background, in a colour that stands out on the background below."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:162
+msgid "Message"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:164
+msgid "A line or two, for example when the site launches or where to find you meanwhile. Blank shows a short standard message."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:168
+msgid "Background colour"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:170
+msgid "The text turns black or white to suit."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:174
+msgid "Background photo"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:175
+msgid "Choose photo"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:176
+msgid "Optional. Darkened a little so white text reads clearly."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:180
+msgid "Show a small \"Client login\" link to the portal"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:184
+#: includes/admin/class-mnprcp-admin-tools.php:178
+msgid "Save"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:185
+msgid "See the holding page"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:187
+msgid "Shows the simple holding page as it was last saved."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:191
+msgid "Preview link"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:192
+msgid "Share this link with anyone who should see the real website without logging in. It works on their browser for a week; open it again to renew."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-coming-soon.php:199
+msgid "Make a new link (the current one stops working)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:28
+#: includes/admin/class-mnprcp-admin-setup.php:161
+msgid "Copied"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:28
+#: includes/admin/class-mnprcp-admin-setup.php:160
+msgid "Copy"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:49
+#: includes/frontend/class-mnprcp-display.php:76
+msgid "Yes"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:50
+msgid "No"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:82
+#: includes/admin/class-mnprcp-admin.php:70
+msgid "Displaying content"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:84
+msgid "Everything clients add in the portal is saved as normal WordPress content, so you can show it on your website in whichever way suits how the site is built."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:88
+msgid "Automatically"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:89
+msgid "Each section can add its fields to every item's own page. Choose which fields appear with \"Show on its page\" in Sections & fields."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:92
+msgid "Blocks"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:93
+msgid "In the block editor, search for \"Client Portal\". The list block shows a section's items; the field block shows one value. Both are set with drop-downs."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:96
+msgid "Shortcodes"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:97
+msgid "Work in any editor, widget or page builder text element. Ready-made ones for your sections are below."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:100
+msgid "Page builders"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:101
+msgid "Breakdance, Elementor, Bricks and others can read fields directly: choose their custom field (post meta) option and enter the field name shown below."
+msgstr ""
+
+#. translators: %s: link to Sections & fields.
+#: includes/admin/class-mnprcp-admin-display.php:110
+#, php-format
+msgid "Nothing set up yet. Add sections and fields in %s, then come back here for ready-made shortcodes."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:111
+#: includes/admin/class-mnprcp-admin-setup.php:276
+#: includes/admin/class-mnprcp-admin.php:69
+msgid "Sections & fields"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:136
+msgid "Fields are added to each item's page automatically."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:137
+msgid "Fields aren't added automatically. Use blocks, shortcodes or a page builder."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:141
+#: includes/admin/class-mnprcp-admin-setup.php:183
+msgid "Listing page:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:146
+msgid "Lists"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:148
+msgid "Newest first"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:150
+msgid "Upcoming only, soonest first"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:152
+msgid "Cards, six at most"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:156
+#: includes/admin/class-mnprcp-admin-setup.php:203
+#: includes/admin/class-mnprcp-admin-tools.php:125
+msgid "Fields"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:160
+msgid "Field"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:161
+#: includes/admin/class-mnprcp-admin-display.php:202
+#: includes/admin/class-mnprcp-admin-setup.php:162
+msgid "Shortcode"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:162
+#: includes/admin/class-mnprcp-admin-setup.php:164
+msgid "Page builder field"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:163
+msgid "On its page"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:164
+msgid "In lists"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:175
+msgid "Holds several values. Use the shortcode or block."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:187
+msgid "Field shortcodes show the value of the item being viewed (or the current item in a query loop). To show one from a particular item elsewhere, add post_id=\"123\"."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:188
+msgid "Change which fields appear"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:197
+msgid "Site-wide details work anywhere: pages, posts, headers, footers and templates."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:201
+msgid "Detail"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:203
+msgid "Site option"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:216
+msgid "Use the site option name where your page builder can read site options; otherwise use the shortcode."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:226
+msgid "Contact form emails"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:227
+msgid "To send a form's emails to an address your client keeps up to date here, use this as the recipient in your form plugin. It's swapped for the saved address when the email is sent, or the site's admin email if it's empty."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:243
+msgid "Shortcode options"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:247
+msgid "section name (required)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:250
+msgid "number of items (default 10)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:251
+msgid "field names, comma-separated (default: those ticked \"Show in lists\")"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:254
+msgid "text to show when there's nothing to list"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:258
+msgid "field name (required)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:259
+msgid "item to show (default: the current one)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:261
+msgid "image size, e.g. medium or large"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:266
+msgid "detail name (required)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:275
+msgid "In theme templates (PHP)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:277
+msgid "Prints a field of the current item, formatted"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:278
+msgid "Gets the raw value, to use in your own code"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:279
+msgid "Prints a site detail, formatted"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-display.php:281
+msgid "Values are stored as normal post meta under the field name, so get_post_meta() works too."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:39
+#: includes/admin/class-mnprcp-admin.php:71
+msgid "Appearance"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:46
+msgid "Portal name"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:48
+msgid "Shown at the top of the portal and on the login page. Leave blank to use the site name."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:63
+msgid "Replaces the portal name at the top of the portal. A wide logo around 300 × 100 pixels works well."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:67
+msgid "Accent colour"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:69
+msgid "Used for buttons, links and the current menu item. Choose a colour dark enough for white text."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:73
+msgid "Login page message"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:75
+msgid "Optional, e.g. \"Update your website here. Need help? Call 01234 567890.\""
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:79
+#: includes/admin/class-mnprcp-admin-setup.php:132
+msgid "Portal address"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:81
+msgid "If you change this, let your clients know the new address."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:84
+msgid "Save appearance"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:113
+msgid "The accent colour wasn't a valid colour, so it wasn't changed."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:117
+msgid "The logo must be an image."
+msgstr ""
+
+#. translators: %s: address slug.
+#: includes/admin/class-mnprcp-admin-settings.php:125
+#, php-format
+msgid "\"%s\" is already used on this site, so the portal address wasn't changed."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:135
+msgid "Saved, with these exceptions:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:137
+msgid "Appearance saved."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:153
+#: includes/admin/class-mnprcp-admin.php:72
+msgid "Access"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:158
+msgid "Who can use the portal"
+msgstr ""
+
+#. translators: %s: role name.
+#: includes/admin/class-mnprcp-admin-settings.php:163
+#, php-format
+msgid "Give clients the %s role: they can use the portal but never see wp-admin. You can also let other roles use the portal alongside wp-admin."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:164
+#: includes/class-mnprcp-roles.php:31
+msgid "Portal user"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:171
+msgid "Role"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:172
+msgid "Can use the portal"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:173
+msgid "Users"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:188
+msgid "Always"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:204
+msgid "Add a portal user"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:205
+msgid "To limit portal users to the entries they added themselves, use \"Portal users only see entries they added\" in each section's settings."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:206
+msgid "Save access"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-settings.php:232
+msgid "Access saved."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:120
+msgid "Sections"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:121
+msgid "Add section"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:122
+msgid "New section"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:123
+#: includes/admin/class-mnprcp-admin-setup.php:385
+#: includes/class-mnprcp-config.php:40 includes/class-mnprcp-presets.php:182
+#: includes/class-mnprcp-validator.php:201
+msgid "Site details"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:124
+msgid "One set of details for the whole site, such as contact details, opening hours, logo and social links."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:125
+#: includes/admin/class-mnprcp-admin-tools.php:135
+msgid "Off"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:126
+msgid "Section settings"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:127
+msgid "Name (plural)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:128
+msgid "Shown in the portal menu, e.g. \"Events\"."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:129
+msgid "Name for one item"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:130
+msgid "Used on buttons, e.g. \"Add event\"."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:131
+msgid "Icon"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:133
+msgid "Lowercase letters, numbers and underscores. Used in the portal web address."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:134
+msgid "Content"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:135
+msgid "Create a new content type"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:136
+msgid "Use an existing content type"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:137
+msgid "Content type name"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:138
+msgid "Up to 20 characters: lowercase letters, numbers, dashes and underscores. Content is stored under this name, so avoid changing it later."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:139
+msgid "This section already has content stored under this name. Changing it would hide that content (it isn't deleted)."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:140
+msgid "Content type"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:141
+msgid "Built-in parts of the form"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:142 templates/edit.php:38
+msgid "Title"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:143
+msgid "Description (formatted text)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:144 templates/edit.php:80
+msgid "Main image"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:145
+#: includes/admin/class-mnprcp-admin-setup.php:153
+msgid "On the website"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:146
+msgid "Each item has its own page"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:147
+msgid "Has a listing page"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:148
+msgid "Website address"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:149
+msgid "e.g. \"events\" gives yoursite.com/events/"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:150
+msgid "Section switched on"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:151
+msgid "Switching a section off hides it from the portal and the website. Its content is kept."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:152
+msgid "Portal users only see entries they added"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:154
+msgid "Show on its page"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:155
+msgid "Used when \"Show the fields on each item's page automatically\" is switched on for this section."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:156
+msgid "Show in lists"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:157
+msgid "Used by list shortcodes and blocks that don't name their own fields. Shortcodes and blocks that name this field always show it."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:158
+msgid "Use on your site"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:159
+msgid "More ways to display content"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:163
+msgid "Shows it on the item's own page or inside a query loop. Elsewhere, add post_id=\"123\"."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:165
+msgid "In Breakdance, Elementor, Bricks and others, choose the custom field (post meta) option and enter this name."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:166
+msgid "PHP"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:167
+msgid "Prints it formatted. For the raw value, use mnprcp_get_field()."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:168
+msgid "In the block editor, you can also use the \"Client Portal field\" block."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:169
+msgid "Shown as part of the field it belongs to."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:170
+msgid "Works on any page, post or template."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:171
+msgid "Saved as this site option. Use it where your page builder can read site options; otherwise use the shortcode."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:172
+msgid "This field holds several values, so a page builder can't show it directly. Use the shortcode or block instead."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:173
+msgid "Holds the media library ID. Choose your page builder's image or file option for custom fields."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:174
+msgid "Saved as year-month-day (e.g. 2026-12-19) or 24-hour time. Set the display format in your page builder, or use the shortcode for the site's format."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:175
+msgid "Saved as 1 when on and empty when off."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:176
+msgid "List"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:177
+msgid "Lists the newest items, with the fields ticked \"Show in lists\"."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:178
+msgid "Upcoming only"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:179
+msgid "Sorted by the first date field. Use show=\"past\" for past items."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:180
+msgid "Cards"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:181
+msgid "Other options: fields=\"name,name\", image=\"0\", empty=\"Nothing coming up\"."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:182
+msgid "In the block editor, you can also use the \"Client Portal list\" block."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:184
+msgid "Show the fields on each item's page automatically"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:185
+msgid "Adds the fields below the description on single pages. Switch off if you lay out the page yourself with blocks, shortcodes or a page builder."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:186
+msgid "Search engine data"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:187
+#: includes/admin/class-mnprcp-admin-tools.php:206
+msgid "None"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:188
+#: includes/class-mnprcp-presets.php:303
+msgid "Event"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:189
+msgid "Event data helps search engines show dates, venues and tickets in their results. Choose which fields hold each detail."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:190
+msgid "Start date (required)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:191
+#: includes/class-mnprcp-presets.php:333
+msgid "Start time"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:192
+msgid "End date"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:193
+#: includes/class-mnprcp-presets.php:339
+msgid "End time"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:194
+msgid "Venue name"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:195
+msgid "Venue address"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:196
+msgid "Ticket or booking link"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:197
+#: includes/class-mnprcp-presets.php:234 includes/class-mnprcp-presets.php:352
+msgid "Price"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:198
+#: includes/class-mnprcp-presets.php:363
+msgid "Sold out"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:199
+msgid "Remove section"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:200
+msgid "Remove this section? Its content isn't deleted and comes back if you add the section again with the same content type."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:201
+msgid "Yes, remove it"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:202
+#: includes/portal/class-mnprcp-form.php:265 templates/edit.php:114
+msgid "Cancel"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:204
+msgid "Sub-fields"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:205
+msgid "Add field"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:206
+msgid "No fields yet."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:207
+msgid "New field"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:208
+msgid "Label"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:209
+msgid "Field name"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:210
+msgid "Used to store the value and to show it on the website. Lowercase letters, numbers and underscores."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:211
+msgid "Values are already stored under this name. If you change it, existing values won't show (they're kept)."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:212
+msgid "Type"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:213
+msgid "Required"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:214
+msgid "Width"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:215
+msgid "Help text"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:216
+msgid "Default value"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:217
+msgid "On by default"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:218
+msgid "Choices"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:219
+msgid "One per line. To store a different value from the label, write value : Label."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:221
+msgid "Duplicate"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:222 templates/dashboard.php:75
+#: templates/list.php:118
+msgid "Edit"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:223
+msgid "Close"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:224
+msgid "Drag to reorder"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:225
+#: includes/admin/class-mnprcp-admin-setup.php:300
+msgid "Unsaved changes"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:226
+#: includes/admin/class-mnprcp-admin-setup.php:299
+msgid "Save setup"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:227
+msgid "Groups and repeaters can only go two levels deep."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:229
+msgid "Basic"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:230
+msgid "Choice"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:231
+#: includes/fields/types/class-mnprcp-field-datetime.php:20
+msgid "Date and time"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:232
+msgid "Media"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:233
+msgid "Structure"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:236
+msgid "Maximum characters (0 = no limit)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:237
+msgid "Placeholder text"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:238
+msgid "Height (lines)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:239
+msgid "Minimum"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:240
+msgid "Maximum"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:241
+msgid "Step (e.g. 0.01 for pounds and pence)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:242
+msgid "Allow several choices"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:243
+msgid "Text when on"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:244
+msgid "Text when off"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:245
+msgid "Allowed file types (e.g. pdf, docx). Leave blank for any."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:246
+msgid "Add-row button text"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:247
+msgid "Minimum images (0 = none)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:248
+msgid "Maximum images (0 = no limit)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:249
+msgid "Minimum rows (0 = none)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:250
+msgid "Maximum rows (0 = no limit)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:279
+msgid "Your last changes weren't saved yet. They're shown below so you can fix them and save again."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:284
+msgid "Welcome! How would you like to start?"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:285
+msgid "Choose a starter to get a working portal straight away. You can change everything afterwards."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:295
+msgid "Loading…"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:296
+msgid "The setup builder needs JavaScript. You can still import a setup file under Client Portal → Tools."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:306
+msgid "Start again from a preset"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:307
+msgid "This replaces your current sections and fields. Content that has already been added is kept."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:337
+msgid "Yes, replace my current setup"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:339
+msgid "Use this preset"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:344
+msgid "Start from scratch"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:345
+msgid "Build your own sections and fields with the builder below."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:346
+msgid "Start building"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:368
+msgid "Nothing was saved: the setup couldn't be read. Please try again."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:374
+msgid "Setup saved."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:391
+msgid "Nothing was saved yet. Please fix the following:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:413
+msgid "That starter couldn't be found."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:415
+msgid "Tick the box to confirm you want to replace your current setup."
+msgstr ""
+
+#. translators: %s: starter name.
+#: includes/admin/class-mnprcp-admin-setup.php:421
+#, php-format
+msgid "%s applied. Change anything you like below, then save."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-setup.php:423
+msgid "The starter couldn't be applied:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:72
+msgid "That file is too big to be a setup file."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:77
+msgid "Choose a setup file or paste a setup first."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:100
+#: includes/admin/class-mnprcp-admin.php:74
+msgid "Tools"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:104
+msgid "Setup imported. Existing content has been kept."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:107
+msgid "Nothing was imported. Please fix the following:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:116
+msgid "Current setup"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:118
+msgid "No sections set up yet. Import a setup below to get started."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:123
+msgid "Section"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:124
+msgid "Post type"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:126
+msgid "Status"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:133
+msgid "(existing)"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:135
+#: includes/admin/class-mnprcp-admin-tools.php:142
+msgid "On"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:148
+msgid "Export"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:149
+msgid "Download this site's setup (sections and fields, not content) to use on another site."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:153
+msgid "Download setup"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:156
+msgid "Import"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:157
+msgid "Importing replaces the current setup. Existing content is kept: fields that are no longer in the setup stop showing, and come back if you add them again."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:162
+msgid "Setup file"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:166
+msgid "Or paste a setup"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:169
+msgid "Import setup"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:172
+msgid "When the plugin is deleted"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:176
+msgid "Also delete the portal setup, appearance settings and Site details"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:177
+msgid "Content added through the portal (events, services and so on) is never deleted."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin-tools.php:193
+msgid "Saved."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:48
+msgid "MNPR Client Portal lets people you choose log in to a portal on this site to update its content. It doesn't send any data to other services, set tracking cookies or collect anything from ordinary visitors."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:49
+msgid "Suggested text:"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:50
+msgid "If you have an account for our client portal, we store your name, email address and password (encrypted) so you can log in, and we record which content you add or change. Content and files you add through the portal are stored on this website as part of its content and may be shown publicly where you choose. Logging in sets the standard WordPress cookies that keep you signed in. You can ask us to update or delete your account at any time."
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:69
+msgid "Sections and fields"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:103
+#: includes/admin/class-mnprcp-admin.php:104
+msgid "Client Portal"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:161
+msgid "Set up"
+msgstr ""
+
+#: includes/admin/class-mnprcp-admin.php:162
+#: includes/admin/class-mnprcp-admin.php:194
+msgid "Open portal"
+msgstr ""
+
+#: includes/class-mnprcp-io.php:61
+msgid "That file isn't valid JSON. Check it was exported from MNPR Client Portal."
+msgstr ""
+
+#: includes/class-mnprcp-io.php:70 includes/class-mnprcp-io.php:78
+msgid "That file isn't an MNPR Client Portal setup."
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:29
+msgid "Small Business Starter"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:30
+msgid "News, services with prices, testimonials, and contact details with opening hours."
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:34
+msgid "Events & News"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:35
+msgid "Events with dates and booking links, news, photo galleries and contact details. Good for clubs, venues and community groups."
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:60
+msgid "Starters"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:92
+msgid "Contact email"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:99
+#: includes/fields/types/class-mnprcp-field-phone.php:20
+msgid "Phone"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:105
+msgid "Address"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:113
+msgid "Opening hours"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:116
+msgid "Add a day"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:119
+msgid "Day"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:125
+msgid "Hours"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:139
+msgid "Social media"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:194
+msgid "News"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:195
+msgid "News post"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:220
+msgid "Services"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:221
+msgid "Service"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:242
+msgid "Price note"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:245
+msgid "For example \"from\" or \"per hour\"."
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:251
+msgid "Testimonials"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:252
+msgid "Testimonial"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:265
+msgid "Quote"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:279
+msgid "Company or town"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:282
+msgid "Optional."
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:302
+msgid "Events"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:326 includes/class-mnprcp-presets.php:391
+#: includes/fields/types/class-mnprcp-field-date.php:20
+msgid "Date"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:346
+msgid "Venue"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:358
+msgid "Booking or ticket link"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:371
+msgid "Galleries"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:372
+#: includes/fields/types/class-mnprcp-field-gallery.php:20
+msgid "Gallery"
+msgstr ""
+
+#: includes/class-mnprcp-presets.php:385
+msgid "Photos"
+msgstr ""
+
+#. translators: %s: singular item name.
+#: includes/class-mnprcp-sections.php:66
+#: includes/portal/class-mnprcp-portal-content.php:133
+#: templates/dashboard.php:62 templates/list.php:31
+#, php-format
+msgid "Add %s"
+msgstr ""
+
+#. translators: %s: singular item name.
+#: includes/class-mnprcp-sections.php:68
+#: includes/portal/class-mnprcp-portal-content.php:133
+#, php-format
+msgid "Edit %s"
+msgstr ""
+
+#. translators: %s: singular item name.
+#: includes/class-mnprcp-sections.php:70
+#, php-format
+msgid "New %s"
+msgstr ""
+
+#. translators: %s: singular item name.
+#: includes/class-mnprcp-sections.php:72
+#, php-format
+msgid "View %s"
+msgstr ""
+
+#. translators: %s: plural item name.
+#: includes/class-mnprcp-sections.php:74 templates/list.php:44
+#, php-format
+msgid "Search %s"
+msgstr ""
+
+#. translators: %s: plural item name.
+#: includes/class-mnprcp-sections.php:76
+#, php-format
+msgid "No %s found."
+msgstr ""
+
+#. translators: %s: plural item name.
+#: includes/class-mnprcp-sections.php:78
+#, php-format
+msgid "All %s"
+msgstr ""
+
+#: includes/class-mnprcp-validator.php:163
+msgid "This setup was made with a newer version of MNPR Client Portal. Update the plugin and try again."
+msgstr ""
+
+#. translators: %s: section key.
+#: includes/class-mnprcp-validator.php:181
+#, php-format
+msgid "Two sections use the key \"%s\". Each section needs its own key."
+msgstr ""
+
+#. translators: %s: post type.
+#: includes/class-mnprcp-validator.php:186
+#, php-format
+msgid "Two sections manage the post type \"%s\". Each post type can only belong to one section."
+msgstr ""
+
+#. translators: %d: section number.
+#: includes/class-mnprcp-validator.php:223
+#, php-format
+msgid "Section %d is not set up correctly."
+msgstr ""
+
+#. translators: %d: section number.
+#: includes/class-mnprcp-validator.php:230
+#, php-format
+msgid "Section \"%s\""
+msgstr ""
+
+#: includes/class-mnprcp-validator.php:230
+#, php-format
+msgid "Section %d"
+msgstr ""
+
+#. translators: %s: section description.
+#: includes/class-mnprcp-validator.php:234
+#, php-format
+msgid "%s needs a name."
+msgstr ""
+
+#. translators: %s: section description.
+#: includes/class-mnprcp-validator.php:239
+#, php-format
+msgid "%s: the key must start with a letter and use only lowercase letters, numbers and underscores (32 characters at most)."
+msgstr ""
+
+#. translators: 1: section description, 2: key.
+#: includes/class-mnprcp-validator.php:244
+#, php-format
+msgid "%1$s: \"%2$s\" is used by the portal itself. Choose a different key."
+msgstr ""
+
+#. translators: %s: section description.
+#: includes/class-mnprcp-validator.php:252
+#, php-format
+msgid "%s: the post type must be 20 characters or fewer, using lowercase letters, numbers, dashes and underscores."
+msgstr ""
+
+#. translators: 1: section description, 2: post type.
+#: includes/class-mnprcp-validator.php:257
+#, php-format
+msgid "%1$s: \"%2$s\" is already used by WordPress or another plugin. Choose a different post type, or set the section to use the existing one."
+msgstr ""
+
+#. translators: %s: section description.
+#: includes/class-mnprcp-validator.php:312
+#, php-format
+msgid "%s: event search-engine data needs a date field for the start date."
+msgstr ""
+
+#. translators: 1: owner description, 2: field label or number.
+#: includes/class-mnprcp-validator.php:348
+#, php-format
+msgid "%1$s, field \"%2$s\""
+msgstr ""
+
+#. translators: %s: field description.
+#: includes/class-mnprcp-validator.php:352
+#, php-format
+msgid "%s needs a label."
+msgstr ""
+
+#. translators: %s: field description.
+#: includes/class-mnprcp-validator.php:357
+#, php-format
+msgid "%s: the name must start with a letter and use only lowercase letters, numbers and underscores (64 characters at most)."
+msgstr ""
+
+#. translators: 1: field description, 2: field name.
+#: includes/class-mnprcp-validator.php:362
+#, php-format
+msgid "%1$s: \"%2$s\" is reserved. Choose a different name."
+msgstr ""
+
+#. translators: 1: owner description, 2: field name.
+#: includes/class-mnprcp-validator.php:367
+#, php-format
+msgid "%1$s: two fields are named \"%2$s\". Each field needs its own name."
+msgstr ""
+
+#. translators: 1: field description, 2: field type.
+#: includes/class-mnprcp-validator.php:375
+#, php-format
+msgid "%1$s: \"%2$s\" is not a known field type."
+msgstr ""
+
+#. translators: %s: field description.
+#: includes/class-mnprcp-validator.php:404
+#, php-format
+msgid "%s: groups and repeaters can only be nested two levels deep."
+msgstr ""
+
+#. translators: %s: field description.
+#: includes/class-mnprcp-validator.php:410
+#, php-format
+msgid "%s needs at least one sub-field."
+msgstr ""
+
+#: includes/class-mnprcp-values.php:103
+#: includes/portal/class-mnprcp-portal-content.php:211
+msgid "This field is required."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-checkbox.php:20
+msgid "Tick boxes"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-checkbox.php:36
+msgid "Choose from the options given."
+msgstr ""
+
+#. translators: %s: field description.
+#: includes/fields/types/class-mnprcp-field-choice.php:66
+#, php-format
+msgid "%s needs at least one choice."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-date.php:29
+msgid "Enter a valid date."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-datetime.php:26
+msgid "Enter a valid date and time."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-email.php:20
+msgid "Email"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-email.php:26
+#: includes/portal/class-mnprcp-portal-auth.php:230
+msgid "Enter a valid email address."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-file.php:20
+msgid "File"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-file.php:38
+msgid "That file could not be found. Please upload it again."
+msgstr ""
+
+#. translators: %s: list of allowed file extensions.
+#: includes/fields/types/class-mnprcp-field-file.php:45
+#, php-format
+msgid "Upload one of these file types: %s."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-gallery.php:47
+msgid "One of the gallery images could not be found. Please upload it again."
+msgstr ""
+
+#. translators: %d: minimum number of images.
+#: includes/fields/types/class-mnprcp-field-gallery.php:52
+#, php-format
+msgid "Add at least %d images."
+msgstr ""
+
+#. translators: %d: maximum number of images.
+#: includes/fields/types/class-mnprcp-field-gallery.php:56
+#, php-format
+msgid "Add no more than %d images."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-group.php:20
+msgid "Group"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-image.php:20
+msgid "Image"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-image.php:32
+#: includes/portal/class-mnprcp-portal-content.php:214
+msgid "Upload an image file."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-number.php:20
+msgid "Number"
+msgstr ""
+
+#. translators: 1: field description, 2: setting name.
+#: includes/fields/types/class-mnprcp-field-number.php:41
+#, php-format
+msgid "%1$s: \"%2$s\" must be a number."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-number.php:59
+msgid "Enter a number."
+msgstr ""
+
+#. translators: %s: minimum value.
+#: includes/fields/types/class-mnprcp-field-number.php:63
+#, php-format
+msgid "Enter %s or more."
+msgstr ""
+
+#. translators: %s: maximum value.
+#: includes/fields/types/class-mnprcp-field-number.php:67
+#, php-format
+msgid "Enter %s or less."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-phone.php:31
+msgid "Enter a valid phone number."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-radio.php:20
+msgid "Radio buttons"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-radio.php:28
+#: includes/fields/types/class-mnprcp-field-select.php:46
+msgid "Choose one of the options."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-repeater.php:20
+msgid "Repeater"
+msgstr ""
+
+#. translators: 1: row number, 2: error message.
+#: includes/fields/types/class-mnprcp-field-repeater.php:44
+#, php-format
+msgid "Row %1$d, %2$s"
+msgstr ""
+
+#. translators: %d: minimum number of rows.
+#: includes/fields/types/class-mnprcp-field-repeater.php:49
+#, php-format
+msgid "Add at least %d rows."
+msgstr ""
+
+#. translators: %d: maximum number of rows.
+#: includes/fields/types/class-mnprcp-field-repeater.php:53
+#, php-format
+msgid "Add no more than %d rows."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-rich-text.php:20
+msgid "Rich text"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-select.php:20
+msgid "Dropdown"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-text.php:20
+msgid "Text"
+msgstr ""
+
+#. translators: %d: maximum number of characters.
+#: includes/fields/types/class-mnprcp-field-text.php:31
+#, php-format
+msgid "Use %d characters or fewer."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-textarea.php:20
+msgid "Long text"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-time.php:20
+msgid "Time"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-time.php:26
+msgid "Enter a valid time."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-toggle.php:20
+msgid "On/off switch"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-url.php:20
+msgid "Web address"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-url.php:44
+msgid "Enter a valid web address."
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-video.php:20
+msgid "Video link"
+msgstr ""
+
+#: includes/fields/types/class-mnprcp-field-video.php:29
+msgid "Enter a YouTube or Vimeo link."
+msgstr ""
+
+#: includes/frontend/class-mnprcp-blocks.php:49
+msgid "Client Portal list"
+msgstr ""
+
+#: includes/frontend/class-mnprcp-blocks.php:97
+msgid "Client Portal field"
+msgstr ""
+
+#: includes/frontend/class-mnprcp-blocks.php:179
+msgid "This field is empty here. It shows on pages of the chosen section that have a value."
+msgstr ""
+
+#: includes/frontend/class-mnprcp-coming-soon.php:320
+msgid "Our new website is on its way. Check back soon."
+msgstr ""
+
+#: includes/frontend/class-mnprcp-coming-soon.php:320
+msgid "We're making some improvements and will be back shortly."
+msgstr ""
+
+#: includes/frontend/class-mnprcp-coming-soon.php:321
+msgid "Back soon"
+msgstr ""
+
+#: includes/frontend/class-mnprcp-coming-soon.php:351
+msgid "Coming soon is on"
+msgstr ""
+
+#: includes/frontend/class-mnprcp-coming-soon.php:351
+msgid "Maintenance mode is on"
+msgstr ""
+
+#: includes/frontend/class-mnprcp-frontend.php:177
+msgid "Client Portal list: choose a section that exists and is switched on."
+msgstr ""
+
+#. translators: %s: plural item name.
+#: includes/frontend/class-mnprcp-frontend.php:232
+#, php-format
+msgid "No %s to show at the moment."
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:157
+msgid "Choose…"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:249
+msgid "Bold"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:250
+msgid "Italic"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:251
+msgid "Link"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:252
+msgid "Bulleted list"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:253
+msgid "Numbered list"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:256
+msgid "Formatting"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:262
+#: includes/portal/class-mnprcp-portal-view.php:100
+msgid "Web address for the link"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:264
+msgid "Add link"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:333
+msgid "Move left"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:334
+msgid "Move right"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:342
+msgid "Add images"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:358
+msgid "Add row"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:395
+#: includes/portal/class-mnprcp-portal-view.php:98
+msgid "Move up"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:396
+#: includes/portal/class-mnprcp-portal-view.php:99
+msgid "Move down"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:397
+msgid "Remove row"
+msgstr ""
+
+#: includes/portal/class-mnprcp-form.php:430
+msgid "(required)"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:48
+#: includes/portal/class-mnprcp-portal-auth.php:100
+#: includes/portal/class-mnprcp-portal-auth.php:183
+#: includes/portal/class-mnprcp-portal-auth.php:218
+msgid "Your session timed out. Please try again."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:60
+msgid "Enter your email address or username and your password."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:61
+msgid "Those details didn't match. Check them and try again."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:72 templates/login.php:14
+#: templates/login.php:39
+msgid "Log in"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:76
+msgid "You've been logged out."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:76
+msgid "Your password has been changed. You can log in now."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:104
+msgid "Enter your email address or username."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:117
+#: includes/portal/class-mnprcp-portal-auth.php:171
+#: templates/lost-password.php:13
+msgid "Reset your password"
+msgstr ""
+
+#. translators: %s: portal name.
+#: includes/portal/class-mnprcp-portal-auth.php:146
+#, php-format
+msgid "Reset your password for %s"
+msgstr ""
+
+#. translators: 1: portal name, 2: reset link.
+#: includes/portal/class-mnprcp-portal-auth.php:151
+#, php-format
+msgid ""
+"Someone asked to reset the password for your %1$s account.\n"
+"\n"
+"If that was you, use this link to choose a new password:\n"
+"\n"
+"%2$s\n"
+"\n"
+"If it wasn't you, you can ignore this email and your password will stay the same."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:194
+#: templates/reset-password.php:18
+msgid "Choose a new password"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:227
+msgid "Enter your name."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:234
+msgid "Another account already uses that email address."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:241
+msgid "Enter your current password to change your email or password."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:276 templates/account.php:15
+#: templates/layout.php:80
+msgid "My account"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:293
+msgid "Use at least 8 characters."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:296
+msgid "The two passwords don't match."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-auth.php:299
+msgid "Passwords can't contain a backslash (\\)."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-content.php:103
+#: includes/portal/class-mnprcp-portal-content.php:301
+#: includes/portal/class-mnprcp-portal-content.php:341
+#: includes/portal/class-mnprcp-portal.php:177 templates/not-found.php:14
+msgid "Page not found"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-content.php:185
+#: includes/portal/class-mnprcp-portal-content.php:353
+msgid "Your session timed out, so nothing was saved. Please try again."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-content.php:318
+msgid "Your session timed out, so nothing was deleted. Please try again."
+msgstr ""
+
+#. translators: %s: singular item name.
+#: includes/portal/class-mnprcp-portal-content.php:325
+#, php-format
+msgid "Delete %s"
+msgstr ""
+
+#. translators: %s: singular item name.
+#: includes/portal/class-mnprcp-portal-content.php:409
+#, php-format
+msgid "Untitled %s"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-content.php:453
+msgid "Added."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-content.php:453
+msgid "Changes saved."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-content.php:456
+msgid "Deleted."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-view.php:101
+msgid "You have unsaved changes."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-view.php:102 templates/account.php:50
+#: templates/login.php:35 templates/reset-password.php:40
+msgid "Show"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-view.php:103
+msgid "Hide"
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-view.php:104
+msgid "New image chosen. It will be uploaded when you save."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal-view.php:105
+msgid "New file chosen. It will be uploaded when you save."
+msgstr ""
+
+#. translators: %d: number of images (always 2 or more).
+#: includes/portal/class-mnprcp-portal-view.php:107
+#, php-format
+msgid "%d new images chosen. They will be uploaded when you save."
+msgstr ""
+
+#: includes/portal/class-mnprcp-portal.php:138 templates/layout.php:41
+msgid "Dashboard"
+msgstr ""
+
+#. translators: 1: file name, 2: maximum upload size, e.g. 8 MB.
+#: includes/portal/class-mnprcp-uploads.php:164
+#, php-format
+msgid "%1$s is too big. The largest file you can upload is %2$s."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/portal/class-mnprcp-uploads.php:166
+#: includes/portal/class-mnprcp-uploads.php:171
+#, php-format
+msgid "%s couldn't be uploaded. Please try again."
+msgstr ""
+
+#. translators: %s: file name.
+#: includes/portal/class-mnprcp-uploads.php:179
+#, php-format
+msgid "%s isn't an image. Upload a JPG, PNG, GIF or WebP file."
+msgstr ""
+
+#. translators: 1: file name, 2: reason.
+#: includes/portal/class-mnprcp-uploads.php:198
+#, php-format
+msgid "%1$s couldn't be uploaded: %2$s"
+msgstr ""
+
+#: templates/account.php:19
+msgid "Your account has been updated."
+msgstr ""
+
+#: templates/account.php:22
+msgid "Nothing was saved. Please check the highlighted fields."
+msgstr ""
+
+#: templates/account.php:30
+msgid "Your name"
+msgstr ""
+
+#: templates/account.php:31
+msgid "Email address"
+msgstr ""
+
+#: templates/account.php:44
+msgid "Change password"
+msgstr ""
+
+#: templates/account.php:45
+msgid "Leave these blank to keep your current password."
+msgstr ""
+
+#: templates/account.php:47 templates/reset-password.php:37
+msgid "New password"
+msgstr ""
+
+#: templates/account.php:57
+msgid "Type the new password again"
+msgstr ""
+
+#: templates/account.php:62
+msgid "Current password"
+msgstr ""
+
+#: templates/account.php:64
+msgid "Only needed if you're changing your email address or password."
+msgstr ""
+
+#: templates/account.php:71 templates/edit.php:113
+#: templates/site-details.php:31
+msgid "Save changes"
+msgstr ""
+
+#: templates/coming-soon.php:49
+msgid "Client login"
+msgstr ""
+
+#. translators: %s: user's first name or display name.
+#: templates/dashboard.php:18
+#, php-format
+msgid "Hello, %s"
+msgstr ""
+
+#: templates/dashboard.php:21
+msgid "What would you like to update today?"
+msgstr ""
+
+#: templates/dashboard.php:26
+msgid "Your website is hidden behind a holding page for now. You can still see the real site while you're logged in, and your changes are saved as normal."
+msgstr ""
+
+#. translators: %d: number of items.
+#: templates/dashboard.php:54
+#, php-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/dashboard.php:73
+msgid "Contact details, logo and more"
+msgstr ""
+
+#: templates/dashboard.php:91
+msgid "There's nothing to manage here yet."
+msgstr ""
+
+#. translators: %s: item title.
+#: templates/delete.php:25
+#, php-format
+msgid "Delete \"%s\"? It will be removed from the website."
+msgstr ""
+
+#: templates/delete.php:30
+msgid "Yes, delete it"
+msgstr ""
+
+#: templates/delete.php:31
+msgid "No, keep it"
+msgstr ""
+
+#: templates/edit.php:23 templates/site-details.php:22
+msgid "Nothing was saved yet. Please check the highlighted fields."
+msgstr ""
+
+#: templates/edit.php:40
+msgid "Show on the website"
+msgstr ""
+
+#: templates/edit.php:41
+msgid "Switch this off to keep it hidden while you work on it."
+msgstr ""
+
+#: templates/edit.php:73
+msgid "Description"
+msgstr ""
+
+#: templates/edit.php:113
+msgid "Add"
+msgstr ""
+
+#: templates/edit.php:117
+msgid "View on website"
+msgstr ""
+
+#: templates/edit.php:119 templates/list.php:119
+msgid "Delete"
+msgstr ""
+
+#: templates/layout-auth.php:36
+msgid "Back to the website"
+msgstr ""
+
+#: templates/layout.php:26
+msgid "Skip to content"
+msgstr ""
+
+#: templates/layout.php:38
+msgid "Portal"
+msgstr ""
+
+#: templates/layout.php:76
+msgid "View website"
+msgstr ""
+
+#: templates/layout.php:86 templates/no-access.php:17
+msgid "Log out"
+msgstr ""
+
+#: templates/layout.php:97
+msgid "Menu"
+msgstr ""
+
+#: templates/list.php:47
+msgid "Search…"
+msgstr ""
+
+#: templates/list.php:48
+msgid "Search"
+msgstr ""
+
+#: templates/list.php:50
+msgid "Clear"
+msgstr ""
+
+#: templates/list.php:57
+msgid "Nothing matched your search."
+msgstr ""
+
+#. translators: %s: plural item name.
+#: templates/list.php:62
+#, php-format
+msgid "No %s yet."
+msgstr ""
+
+#. translators: %s: date.
+#: templates/list.php:80
+#, php-format
+msgid "Updated %s"
+msgstr ""
+
+#: templates/list.php:110
+msgid "(no title)"
+msgstr ""
+
+#: templates/list.php:114
+msgid "Hidden"
+msgstr ""
+
+#: templates/list.php:126
+msgid "Pages"
+msgstr ""
+
+#: templates/list.php:142
+msgid "Previous"
+msgstr ""
+
+#. translators: 1: current page, 2: total pages.
+#: templates/list.php:147
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: templates/list.php:165
+msgid "Next"
+msgstr ""
+
+#: templates/login.php:28 templates/lost-password.php:24
+msgid "Email address or username"
+msgstr ""
+
+#: templates/login.php:32
+msgid "Password"
+msgstr ""
+
+#: templates/login.php:38
+msgid "Keep me logged in"
+msgstr ""
+
+#: templates/login.php:41
+msgid "Forgotten your password?"
+msgstr ""
+
+#: templates/lost-password.php:15
+msgid "If that matches an account, we've emailed a link to choose a new password. Check your inbox (and spam folder)."
+msgstr ""
+
+#: templates/lost-password.php:17
+msgid "Enter your email address or username and we'll email you a link to choose a new password."
+msgstr ""
+
+#: templates/lost-password.php:27
+msgid "Email me a link"
+msgstr ""
+
+#: templates/lost-password.php:30
+msgid "Back to log in"
+msgstr ""
+
+#: templates/no-access.php:13
+msgid "No access"
+msgstr ""
+
+#: templates/no-access.php:14
+msgid "Your account doesn't have access to this portal. If you think it should, contact the person who set up your account."
+msgstr ""
+
+#: templates/not-found.php:15
+msgid "That page doesn't exist, or you don't have access to it."
+msgstr ""
+
+#: templates/not-found.php:16
+msgid "Go to the dashboard"
+msgstr ""
+
+#: templates/reset-password.php:14
+msgid "That link has expired"
+msgstr ""
+
+#: templates/reset-password.php:15
+msgid "Password links only work once and for a limited time. Ask for a new one below."
+msgstr ""
+
+#: templates/reset-password.php:16
+msgid "Get a new link"
+msgstr ""
+
+#: templates/reset-password.php:42
+msgid "At least 8 characters."
+msgstr ""
+
+#: templates/reset-password.php:45
+msgid "Type it again"
+msgstr ""
+
+#: templates/reset-password.php:48
+msgid "Save new password"
+msgstr ""
+
+#: assets/blocks.js:31
+msgid "Show entries from a portal section, such as upcoming events or services."
+msgstr ""
+
+#: assets/blocks.js:46
+msgid "List settings"
+msgstr ""
+
+#: assets/blocks.js:50
+msgid "Choose a section…"
+msgstr ""
+
+#: assets/blocks.js:61
+msgid "All"
+msgstr ""
+
+#: assets/blocks.js:62
+msgid "Upcoming (today onwards)"
+msgstr ""
+
+#: assets/blocks.js:63
+msgid "Past"
+msgstr ""
+
+#: assets/blocks.js:70
+msgid "How many"
+msgstr ""
+
+#: assets/blocks.js:79
+msgid "Layout"
+msgstr ""
+
+#: assets/blocks.js:90
+msgid "Show main image"
+msgstr ""
+
+#: assets/blocks.js:97
+msgid "Message when there's nothing to show"
+msgstr ""
+
+#: assets/blocks.js:104
+msgid "Fields to show"
+msgstr ""
+
+#: assets/blocks.js:105
+msgid "Leave all unticked to show the first few fields."
+msgstr ""
+
+#: assets/blocks.js:133
+msgid "Choose a section in the block settings."
+msgstr ""
+
+#: assets/blocks.js:133
+msgid "Set up a section under Client Portal → Sections & fields first."
+msgstr ""
+
+#: assets/blocks.js:147
+msgid "Show one value: a field of this entry, or a Site detail such as the phone number."
+msgstr ""
+
+#: assets/blocks.js:160
+msgid "Choose a field…"
+msgstr ""
+
+#: assets/blocks.js:179
+msgid "Field settings"
+msgstr ""
+
+#: assets/blocks.js:181
+msgid "Show a value from"
+msgstr ""
+
+#: assets/blocks.js:184
+msgid "This entry"
+msgstr ""
+
+#: assets/blocks.js:200
+msgid "Show the field label"
+msgstr ""
+
+#: assets/blocks.js:207
+msgid "Image size"
+msgstr ""
+
+#: assets/blocks.js:210
+msgid "Thumbnail"
+msgstr ""
+
+#: assets/blocks.js:211
+msgid "Medium"
+msgstr ""
+
+#: assets/blocks.js:212
+msgid "Large"
+msgstr ""
+
+#: assets/blocks.js:213
+msgid "Full size"
+msgstr ""
+
+#: assets/blocks.js:225
+msgid "Choose a field in the block settings."
+msgstr ""
