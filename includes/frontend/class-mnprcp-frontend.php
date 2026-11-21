@@ -20,6 +20,7 @@ class MNPRCP_Frontend {
 	public static function init() {
 		add_shortcode( 'mnprcp_field', array( __CLASS__, 'shortcode_field' ) );
 		add_shortcode( 'mnprcp_site', array( __CLASS__, 'shortcode_site' ) );
+		add_shortcode( 'mnprcp_page', array( __CLASS__, 'shortcode_page' ) );
 		add_shortcode( 'mnprcp_list', array( __CLASS__, 'shortcode_list' ) );
 		add_filter( 'the_content', array( __CLASS__, 'auto_display' ), 20 );
 	}
@@ -110,6 +111,35 @@ class MNPRCP_Frontend {
 			return '';
 		}
 		return self::wrap( $field, MNPRCP_Values::get_site( $field ), $atts );
+	}
+
+	/**
+	 * [mnprcp_page page="about" name="intro"]: one value from a page.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array|string $atts Attributes.
+	 * @return string
+	 */
+	public static function shortcode_page( $atts ) {
+		$atts  = self::name_alias( $atts );
+		$atts  = shortcode_atts(
+			array(
+				'page'  => '',
+				'name'  => '',
+				'label' => '0',
+				'size'  => 'large',
+				'link'  => '1',
+			),
+			$atts,
+			'mnprcp_page'
+		);
+		$page  = MNPRCP_Config::page( sanitize_key( $atts['page'] ) );
+		$field = $page && $page['enabled'] ? mnprcp_find_field( $page['fields'], sanitize_key( $atts['name'] ) ) : null;
+		if ( ! $field ) {
+			return '';
+		}
+		return self::wrap( $field, MNPRCP_Values::get_page( $page, $field ), $atts );
 	}
 
 	/**

@@ -56,13 +56,32 @@ foreach ( mnprcp_get_sections() as $mnprcp_section ) {
 	);
 }
 
+foreach ( MNPRCP_Config::get()['pages'] as $mnprcp_page ) {
+	if ( ! MNPRCP_Roles::can_manage_page( $mnprcp_page ) ) {
+		continue;
+	}
+	$mnprcp_saved   = MNPRCP_Values::page_saved_time( $mnprcp_page );
+	$mnprcp_items[] = array(
+		'key'        => $mnprcp_page['key'],
+		'group'      => 'pages',
+		'icon'       => $mnprcp_page['icon'],
+		'label'      => $mnprcp_page['label'],
+		/* translators: %s: time since the page was saved, such as "2 days". */
+		'meta'       => $mnprcp_saved ? sprintf( __( 'Updated %s ago', 'mnpr-client-portal' ), human_time_diff( $mnprcp_saved, time() ) ) : __( 'Not filled in yet', 'mnpr-client-portal' ),
+		'url'        => MNPRCP_Portal::url( $mnprcp_page['key'] ),
+		'link_label' => __( 'Edit', 'mnpr-client-portal' ),
+		'add_url'    => '',
+		'add_label'  => '',
+	);
+}
+
 if ( MNPRCP_Config::get()['site_details']['fields'] ) {
 	$mnprcp_items[] = array(
 		'key'        => 'site-details',
 		'group'      => 'settings',
 		'icon'       => 'settings',
 		'label'      => MNPRCP_Config::get()['site_details']['label'],
-		'meta'       => __( 'Contact details, logo and more', 'mnpr-client-portal' ),
+		'meta'       => __( 'Contact details, opening hours and logo', 'mnpr-client-portal' ),
 		'url'        => MNPRCP_Portal::url( 'site-details' ),
 		'link_label' => __( 'Edit', 'mnpr-client-portal' ),
 		'add_url'    => '',
@@ -91,7 +110,10 @@ $mnprcp_items = (array) apply_filters( 'mnprcp_dashboard_items', $mnprcp_items )
  */
 $mnprcp_groups = (array) apply_filters(
 	'mnprcp_dashboard_groups',
-	array( 'content' => __( 'Your content', 'mnpr-client-portal' ) )
+	array(
+		'pages'   => __( 'Pages', 'mnpr-client-portal' ),
+		'content' => __( 'Lists', 'mnpr-client-portal' ),
+	)
 );
 unset( $mnprcp_groups['settings'] );
 $mnprcp_groups['settings'] = __( 'Settings', 'mnpr-client-portal' );

@@ -21,6 +21,13 @@ class MNPRCP_Values {
 	const SITE_OPTION_PREFIX = 'mnprcp_site_';
 
 	/**
+	 * Option name prefix for page values: mnprcp_page_{page key}__{field name}.
+	 *
+	 * @since 1.4.0
+	 */
+	const PAGE_OPTION_PREFIX = 'mnprcp_page_';
+
+	/**
 	 * Media IDs the current request may use even though the person didn't
 	 * upload them: files just uploaded, and those already on the item being edited.
 	 *
@@ -192,6 +199,83 @@ class MNPRCP_Values {
 		 */
 		do_action( 'mnprcp_saved_site_values', $prepared['values'] );
 		return array();
+	}
+
+	/**
+	 * The option a page value is stored in.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $page_key   Page key.
+	 * @param string $field_name Field name.
+	 * @return string
+	 */
+	public static function page_option( $page_key, $field_name ) {
+		return self::PAGE_OPTION_PREFIX . $page_key . '__' . $field_name;
+	}
+
+	/**
+	 * Save a page's content. Nothing is saved if any value fails.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $page  Page definition.
+	 * @param array $input Raw values keyed by field name.
+	 * @return array Errors keyed by field name (empty on success).
+	 */
+	public static function save_page( array $page, array $input ) {
+		$prepared = self::prepare( $page['fields'], $input );
+		if ( $prepared['errors'] ) {
+			return $prepared['errors'];
+		}
+		foreach ( $page['fields'] as $field ) {
+			$value  = $prepared['values'][ $field['name'] ];
+			$type   = MNPRCP_Field_Types::get( $field['type'] );
+			$option = self::page_option( $page['key'], $field['name'] );
+			if ( $type->is_empty( $value ) && 'toggle' !== $field['type'] ) {
+				delete_option( $option );
+			} else {
+				update_option( $option, $value, false );
+			}
+		}
+		update_option( 'mnprcp_page_saved_' . $page['key'], time(), false );
+
+		/**
+		 * Fires after a page's content has been saved.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param array $page   Page definition.
+		 * @param array $values Clean values keyed by field name.
+		 */
+		do_action( 'mnprcp_saved_page_values', $page, $prepared['values'] );
+		return array();
+	}
+
+	/**
+	 * Read a page value.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $page  Page definition.
+	 * @param array $field Field definition.
+	 * @return mixed
+	 */
+	public static function get_page( array $page, array $field ) {
+		$value = get_option( self::page_option( $page['key'], $field['name'] ), null );
+		return null === $value ? self::fallback( $field ) : $value;
+	}
+
+	/**
+	 * When a page was last saved.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $page Page definition.
+	 * @return int Unix time, or 0 if never.
+	 */
+	public static function page_saved_time( array $page ) {
+		return (int) get_option( 'mnprcp_page_saved_' . $page['key'], 0 );
 	}
 
 	/**

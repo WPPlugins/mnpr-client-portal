@@ -143,6 +143,10 @@ class MNPRCP_Portal {
 		if ( 'site-details' === $first ) {
 			MNPRCP_Portal_Content::site_details();
 		}
+		$page = MNPRCP_Config::page( $first );
+		if ( $page && ! isset( $parts[1] ) && MNPRCP_Roles::can_manage_page( $page ) ) {
+			MNPRCP_Portal_Content::page( $page );
+		}
 
 		/**
 		 * Lets add-ons show their own portal screens. To handle a path, call

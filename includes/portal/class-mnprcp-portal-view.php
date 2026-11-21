@@ -77,7 +77,8 @@ class MNPRCP_Portal_View {
 	 * Print the <head> assets: stylesheet and accent colour.
 	 */
 	public static function head_assets() {
-		wp_register_style( 'mnprcp-portal', MNPRCP_URL . 'assets/portal.css', array(), self::asset_version( 'portal.css' ) );
+		wp_register_style( 'mnprcp-ui', MNPRCP_URL . 'assets/ui.css', array(), self::asset_version( 'ui.css' ) );
+		wp_register_style( 'mnprcp-portal', MNPRCP_URL . 'assets/portal.css', array( 'mnprcp-ui' ), self::asset_version( 'portal.css' ) );
 		$accent = sanitize_hex_color( MNPRCP_Settings::get( 'accent' ) );
 		if ( $accent && 4 === strlen( $accent ) ) {
 			$accent = '#' . $accent[1] . $accent[1] . $accent[2] . $accent[2] . $accent[3] . $accent[3];
@@ -93,7 +94,21 @@ class MNPRCP_Portal_View {
 	 * Print the portal script.
 	 */
 	public static function footer_assets() {
-		$strings = array(
+		wp_register_script( 'mnprcp-portal', MNPRCP_URL . 'assets/portal.js', array(), self::asset_version( 'portal.js' ), array( 'strategy' => 'defer' ) );
+		wp_add_inline_script( 'mnprcp-portal', 'window.mnprcpStrings=' . wp_json_encode( self::script_strings() ) . ';', 'before' );
+		// The portal has its own page shell (no theme), so it prints only its own script.
+		wp_print_scripts( array( 'mnprcp-portal' ) );
+	}
+
+	/**
+	 * Text used by the portal script (also used by the Content tab in wp-admin).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @return array
+	 */
+	public static function script_strings() {
+		return array(
 			'remove'     => __( 'Remove', 'mnpr-client-portal' ),
 			'moveUp'     => __( 'Move up', 'mnpr-client-portal' ),
 			'moveDown'   => __( 'Move down', 'mnpr-client-portal' ),
@@ -106,10 +121,6 @@ class MNPRCP_Portal_View {
 			/* translators: %d: number of images (always 2 or more). */
 			'newImages'  => __( '%d new images chosen. They will be uploaded when you save.', 'mnpr-client-portal' ),
 		);
-		wp_register_script( 'mnprcp-portal', MNPRCP_URL . 'assets/portal.js', array(), self::asset_version( 'portal.js' ), array( 'strategy' => 'defer' ) );
-		wp_add_inline_script( 'mnprcp-portal', 'window.mnprcpStrings=' . wp_json_encode( $strings ) . ';', 'before' );
-		// The portal has its own page shell (no theme), so it prints only its own script.
-		wp_print_scripts( array( 'mnprcp-portal' ) );
 	}
 
 	/**
@@ -180,6 +191,7 @@ class MNPRCP_Portal_View {
 			'external'  => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
 			'logout'    => '<path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
 			'menu'      => '<path d="M4 6h16M4 12h16M4 18h16"/>',
+			'more'      => '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
 			'search'    => '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
 			'bell'      => '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
 			'link'      => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',

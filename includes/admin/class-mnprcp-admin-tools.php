@@ -113,31 +113,48 @@ class MNPRCP_Admin_Tools {
 				</div>
 			<?php endif; ?>
 
+			<?php
+			/**
+			 * Print a section at the top of the Tools screen (Pro puts its licence here).
+			 *
+			 * @since 1.4.0
+			 */
+			do_action( 'mnprcp_tools_top' );
+			?>
+
 			<h2><?php esc_html_e( 'Current setup', 'mnpr-client-portal' ); ?></h2>
-			<?php if ( empty( $config['sections'] ) && empty( $config['site_details']['fields'] ) ) : ?>
-				<p><?php esc_html_e( 'No sections set up yet. Import a setup below to get started.', 'mnpr-client-portal' ); ?></p>
+			<?php if ( empty( $config['sections'] ) && empty( $config['pages'] ) && empty( $config['site_details']['fields'] ) ) : ?>
+				<p><?php esc_html_e( 'Nothing set up yet. Import a setup below to get started.', 'mnpr-client-portal' ); ?></p>
 			<?php else : ?>
 				<table class="widefat striped" style="max-width:900px">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( 'Section', 'mnpr-client-portal' ); ?></th>
-							<th><?php esc_html_e( 'Post type', 'mnpr-client-portal' ); ?></th>
+							<th><?php esc_html_e( 'Name', 'mnpr-client-portal' ); ?></th>
+							<th><?php esc_html_e( 'Kind', 'mnpr-client-portal' ); ?></th>
 							<th><?php esc_html_e( 'Fields', 'mnpr-client-portal' ); ?></th>
 							<th><?php esc_html_e( 'Status', 'mnpr-client-portal' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
+						<?php foreach ( $config['pages'] as $page ) : ?>
+							<tr>
+								<td><strong><?php echo esc_html( $page['label'] ); ?></strong></td>
+								<td><?php esc_html_e( 'Page', 'mnpr-client-portal' ); ?> <code><?php echo esc_html( $page['key'] ); ?></code></td>
+								<td><?php echo esc_html( self::field_summary( $page['fields'] ) ); ?></td>
+								<td><?php echo $page['enabled'] ? esc_html__( 'On', 'mnpr-client-portal' ) : esc_html__( 'Off', 'mnpr-client-portal' ); ?></td>
+							</tr>
+						<?php endforeach; ?>
 						<?php foreach ( $config['sections'] as $section ) : ?>
 							<tr>
 								<td><strong><?php echo esc_html( $section['label'] ); ?></strong></td>
-								<td><code><?php echo esc_html( $section['post_type'] ); ?></code><?php echo 'existing' === $section['source'] ? ' ' . esc_html__( '(existing)', 'mnpr-client-portal' ) : ''; ?></td>
+								<td><?php esc_html_e( 'List', 'mnpr-client-portal' ); ?> <code><?php echo esc_html( $section['post_type'] ); ?></code><?php echo 'existing' === $section['source'] ? ' ' . esc_html__( '(existing)', 'mnpr-client-portal' ) : ''; ?></td>
 								<td><?php echo esc_html( self::field_summary( $section['fields'] ) ); ?></td>
 								<td><?php echo $section['enabled'] ? esc_html__( 'On', 'mnpr-client-portal' ) : esc_html__( 'Off', 'mnpr-client-portal' ); ?></td>
 							</tr>
 						<?php endforeach; ?>
 						<tr>
 							<td><strong><?php echo esc_html( $config['site_details']['label'] ); ?></strong></td>
-							<td>&mdash;</td>
+							<td><?php esc_html_e( 'Business details', 'mnpr-client-portal' ); ?></td>
 							<td><?php echo esc_html( self::field_summary( $config['site_details']['fields'] ) ); ?></td>
 							<td><?php esc_html_e( 'On', 'mnpr-client-portal' ); ?></td>
 						</tr>
@@ -146,7 +163,7 @@ class MNPRCP_Admin_Tools {
 			<?php endif; ?>
 
 			<h2 style="margin-top:2em"><?php esc_html_e( 'Export', 'mnpr-client-portal' ); ?></h2>
-			<p><?php esc_html_e( 'Download this site\'s setup (sections and fields, not content) to use on another site.', 'mnpr-client-portal' ); ?></p>
+			<p><?php esc_html_e( 'Download this site\'s setup (pages, lists and fields, not content) to use on another site.', 'mnpr-client-portal' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="mnprcp_export">
 				<?php wp_nonce_field( 'mnprcp_export' ); ?>
@@ -173,10 +190,12 @@ class MNPRCP_Admin_Tools {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="mnprcp_save_tools">
 				<?php wp_nonce_field( 'mnprcp_save_tools' ); ?>
-				<label><input type="checkbox" name="delete_data" value="1"<?php checked( (bool) get_option( 'mnprcp_delete_data_on_uninstall' ) ); ?>> <?php esc_html_e( 'Also delete the portal setup, appearance settings and Site details', 'mnpr-client-portal' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Content added through the portal (events, services and so on) is never deleted.', 'mnpr-client-portal' ); ?></p>
+				<label><input type="checkbox" name="delete_data" value="1"<?php checked( (bool) get_option( 'mnprcp_delete_data_on_uninstall' ) ); ?>> <?php esc_html_e( 'Also delete the portal setup, appearance settings, page content and Business details', 'mnpr-client-portal' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Items added to lists (events, services and so on) are never deleted.', 'mnpr-client-portal' ); ?></p>
 				<?php submit_button( __( 'Save', 'mnpr-client-portal' ), 'secondary', 'submit', false ); ?>
 			</form>
+
+			<?php MNPRCP_Admin_Display::reference(); ?>
 		</div>
 		<?php
 	}

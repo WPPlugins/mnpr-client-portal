@@ -2,7 +2,8 @@
 /**
  * Client Portal → Go Pro: a short page about the Pro add-on.
  *
- * Shown only while Pro isn't active. No notices or banners anywhere else.
+ * Shown only while Pro isn't active. The only other mention is one small
+ * notice on the Content screen, which stays hidden once dismissed.
  *
  * @package MNPR_Client_Portal
  * @since   1.2.1
@@ -26,6 +27,52 @@ class MNPRCP_Admin_Pro {
 	public static function init() {
 		// After every other screen (Pro and other add-ons included), so it's last.
 		add_action( 'mnprcp_admin_menu', array( __CLASS__, 'menu' ), 999 );
+		add_action( 'admin_post_mnprcp_dismiss_pro', array( __CLASS__, 'dismiss' ) );
+	}
+
+	/**
+	 * Whether to mention Pro at all (not active, not hidden with the filter).
+	 *
+	 * @return bool
+	 */
+	private static function show() {
+		/** This filter is documented in includes/admin/class-mnprcp-admin-pro.php */
+		return ! self::pro_active() && apply_filters( 'mnprcp_show_go_pro', true );
+	}
+
+	/**
+	 * One small, dismissible notice on the Content screen.
+	 *
+	 * @since 1.4.0
+	 */
+	public static function notice() {
+		if ( ! self::show() || get_user_meta( get_current_user_id(), 'mnprcp_pro_notice_dismissed', true ) ) {
+			return;
+		}
+		$dismiss = wp_nonce_url( admin_url( 'admin-post.php?action=mnprcp_dismiss_pro' ), 'mnprcp_dismiss_pro' );
+		?>
+		<div class="mn-card mnprcp-pro-notice">
+			<span class="dashicons dashicons-star-filled" aria-hidden="true"></span>
+			<p><strong><?php esc_html_e( 'Pro adds more for your clients.', 'mnpr-client-portal' ); ?></strong> <?php esc_html_e( 'Simple WooCommerce management, ready-made setups, portal admins and white label.', 'mnpr-client-portal' ); ?></p>
+			<a class="mn-btn mn-btn-outline mn-btn-sm" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::PAGE ) ); ?>"><?php esc_html_e( 'See what\'s in Pro', 'mnpr-client-portal' ); ?></a>
+			<a class="mn-icon-btn mnprcp-pro-dismiss" href="<?php echo esc_url( $dismiss ); ?>" aria-label="<?php esc_attr_e( 'Dismiss', 'mnpr-client-portal' ); ?>"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></a>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Hide the notice for this user.
+	 *
+	 * @since 1.4.0
+	 */
+	public static function dismiss() {
+		if ( ! current_user_can( MNPRCP_Admin::CAP ) ) {
+			wp_die( esc_html__( 'You are not allowed to do that.', 'mnpr-client-portal' ), 403 );
+		}
+		check_admin_referer( 'mnprcp_dismiss_pro' );
+		update_user_meta( get_current_user_id(), 'mnprcp_pro_notice_dismissed', 1 );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=' . MNPRCP_Admin_Setup::PAGE ) );
+		exit;
 	}
 
 	/**

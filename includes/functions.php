@@ -38,6 +38,38 @@ function mnprcp_get_site_detail( $name ) {
 }
 
 /**
+ * Get a page's value, e.g. mnprcp_get_page_field( 'about', 'intro' ).
+ *
+ * @since 1.4.0
+ *
+ * @param string $page Page key.
+ * @param string $name Field name.
+ * @return mixed Stored value, the field's default, or null if the page or field doesn't exist.
+ */
+function mnprcp_get_page_field( $page, $name ) {
+	$page  = MNPRCP_Config::page( (string) $page );
+	$field = $page ? mnprcp_find_field( $page['fields'], $name ) : null;
+	return $field ? MNPRCP_Values::get_page( $page, $field ) : null;
+}
+
+/**
+ * Print a page's value, formatted for the website.
+ *
+ * @since 1.4.0
+ *
+ * @param string $page Page key.
+ * @param string $name Field name.
+ * @param array  $args Display options.
+ */
+function mnprcp_the_page_field( $page, $name, array $args = array() ) {
+	$page  = MNPRCP_Config::page( (string) $page );
+	$field = $page ? mnprcp_find_field( $page['fields'], $name ) : null;
+	if ( $field ) {
+		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_page( $page, $field ), $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
+	}
+}
+
+/**
  * Print a field of the current (or given) post, formatted for the website:
  * dates in the site's format, images as images, links as links and so on.
  *

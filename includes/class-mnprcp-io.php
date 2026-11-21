@@ -72,7 +72,7 @@ class MNPRCP_IO {
 				);
 			}
 			$data = $data['config'];
-		} elseif ( ! isset( $data['sections'] ) && ! isset( $data['site_details'] ) ) {
+		} elseif ( ! isset( $data['sections'] ) && ! isset( $data['pages'] ) && ! isset( $data['site_details'] ) ) {
 			return array(
 				'ok'     => false,
 				'errors' => array( __( 'That file isn\'t an MNPR Client Portal setup.', 'mnpr-client-portal' ) ),

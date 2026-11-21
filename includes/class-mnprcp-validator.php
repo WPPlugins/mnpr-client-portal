@@ -191,14 +191,32 @@ class MNPRCP_Validator {
 			$config['sections'][] = $clean;
 		}
 
-		// Site details.
+		// Pages: content that appears once (an About page's text, a home page intro).
+		$pages = isset( $raw['pages'] ) && is_array( $raw['pages'] ) ? $raw['pages'] : array();
+		foreach ( array_values( $pages ) as $i => $page ) {
+			$clean = self::page( $page, $i, $errors );
+			if ( ! $clean ) {
+				continue;
+			}
+			if ( in_array( $clean['key'], $keys, true ) ) {
+				/* translators: %s: page key. */
+				$errors[] = sprintf( __( 'The key "%s" is used twice. Each page and list needs its own key, because it\'s part of the portal address.', 'mnpr-client-portal' ), $clean['key'] );
+				continue;
+			}
+			$keys[]            = $clean['key'];
+			$config['pages'][] = $clean;
+		}
+
+		// Business details (stored as site_details, so existing sites keep their values).
 		$site = isset( $raw['site_details'] ) && is_array( $raw['site_details'] ) ? $raw['site_details'] : array();
 		if ( ! empty( $site['label'] ) ) {
-			$config['site_details']['label'] = sanitize_text_field( (string) $site['label'] );
+			$label = sanitize_text_field( (string) $site['label'] );
+			// The old default name becomes the new one; a name someone chose is kept.
+			$config['site_details']['label'] = 'Site details' === $label ? __( 'Business details', 'mnpr-client-portal' ) : $label;
 		}
 		$config['site_details']['fields'] = self::fields(
 			isset( $site['fields'] ) ? $site['fields'] : array(),
-			__( 'Site details', 'mnpr-client-portal' ),
+			__( 'Business details', 'mnpr-client-portal' ),
 			$errors,
 			1
 		);
@@ -320,6 +338,62 @@ class MNPRCP_Validator {
 		 * @param array $raw     Raw section as submitted.
 		 */
 		return apply_filters( 'mnprcp_validate_section', $section, $raw );
+	}
+
+	/**
+	 * Validate one page.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param mixed    $raw    Raw page.
+	 * @param int      $index  Position, for messages.
+	 * @param string[] $errors Collected errors.
+	 * @return array|null
+	 */
+	private static function page( $raw, $index, array &$errors ) {
+		if ( ! is_array( $raw ) ) {
+			/* translators: %d: page number. */
+			$errors[] = sprintf( __( 'Page %d is not set up correctly.', 'mnpr-client-portal' ), $index + 1 );
+			return null;
+		}
+		$label = isset( $raw['label'] ) ? sanitize_text_field( (string) $raw['label'] ) : '';
+		$key   = isset( $raw['key'] ) && '' !== (string) $raw['key'] ? (string) $raw['key'] : self::make_key( $label );
+		/* translators: 1: page name, 2: page number. */
+		$where = '' !== $label ? sprintf( __( 'Page "%s"', 'mnpr-client-portal' ), $label ) : sprintf( __( 'Page %d', 'mnpr-client-portal' ), $index + 1 );
+
+		if ( '' === $label ) {
+			/* translators: %s: page description. */
+			$errors[] = sprintf( __( '%s needs a name.', 'mnpr-client-portal' ), $where );
+			return null;
+		}
+		if ( ! preg_match( '/^[a-z][a-z0-9_]{0,31}$/', $key ) ) {
+			/* translators: %s: page description. */
+			$errors[] = sprintf( __( '%s: the key must start with a letter and use only lowercase letters, numbers and underscores (32 characters at most).', 'mnpr-client-portal' ), $where );
+			return null;
+		}
+		if ( in_array( $key, self::RESERVED_SECTION_KEYS, true ) ) {
+			/* translators: 1: page description, 2: key. */
+			$errors[] = sprintf( __( '%1$s: "%2$s" is used by the portal itself. Choose a different key.', 'mnpr-client-portal' ), $where, $key );
+			return null;
+		}
+
+		$page = array(
+			'key'     => $key,
+			'label'   => $label,
+			'icon'    => isset( $raw['icon'] ) && in_array( $raw['icon'], self::ICONS, true ) ? $raw['icon'] : 'file',
+			'enabled' => array_key_exists( 'enabled', $raw ) ? (bool) $raw['enabled'] : true,
+			'fields'  => self::fields( isset( $raw['fields'] ) ? $raw['fields'] : array(), $where, $errors, 1 ),
+		);
+
+		/**
+		 * Filters a validated page. Add-ons can carry extra settings here.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param array $page Validated page.
+		 * @param array $raw  Raw page as submitted.
+		 */
+		return apply_filters( 'mnprcp_validate_page', $page, $raw );
 	}
 
 	/**

@@ -1,6 +1,7 @@
 <?php
 /**
- * Stores and loads the portal setup: sections, their fields and Site details.
+ * Stores and loads the portal setup: lists (sections), pages, their fields and
+ * Business details (stored as site_details).
  *
  * The setup is one validated array saved in a single option. Everything else
  * (post types, forms, storage) is driven from it.
@@ -36,8 +37,9 @@ class MNPRCP_Config {
 		return array(
 			'schema'       => self::SCHEMA_VERSION,
 			'sections'     => array(),
+			'pages'        => array(),
 			'site_details' => array(
-				'label'  => __( 'Site details', 'mnpr-client-portal' ),
+				'label'  => __( 'Business details', 'mnpr-client-portal' ),
 				'fields' => array(),
 			),
 		);
@@ -168,6 +170,23 @@ class MNPRCP_Config {
 		foreach ( self::get()['sections'] as $section ) {
 			if ( $section['key'] === $key ) {
 				return $section;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Find a page by its key.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param string $key Page key.
+	 * @return array|null
+	 */
+	public static function page( $key ) {
+		foreach ( self::get()['pages'] as $page ) {
+			if ( $page['key'] === $key ) {
+				return $page;
 			}
 		}
 		return null;

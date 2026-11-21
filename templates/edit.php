@@ -46,7 +46,8 @@ $mnprcp_labels = array_merge(
 <form method="post" action="<?php echo esc_url( $d['action'] ); ?>" enctype="multipart/form-data" class="mp-form" data-mp-form novalidate>
 	<?php MNPRCP_Portal_View::nonce( $d['nonce'] ); ?>
 
-	<div class="mp-card">
+	<div class="mp-edit-grid">
+	<div class="mp-card mp-edit-main">
 		<?php if ( $mnprcp_section['supports']['title'] ) : ?>
 			<div class="mp-field<?php echo isset( $mnprcp_errors['_title'] ) ? ' has-error' : ''; ?>">
 				<label for="mp-core-title"><?php echo esc_html( $mnprcp_labels['title'] ); ?> <span class="mp-req" aria-hidden="true">*</span></label>
@@ -99,24 +100,36 @@ $mnprcp_labels = array_merge(
 		<?php endif; ?>
 	</div>
 
-	<div class="mp-card mp-publish">
-		<input type="hidden" name="mnprcp_core[status]" value="draft">
-		<label class="mp-switch" for="mp-core-status">
-			<input type="checkbox" id="mp-core-status" name="mnprcp_core[status]" value="publish"<?php checked( 'publish', $mnprcp_core['status'] ); ?>>
-			<span class="mp-switch-track" aria-hidden="true"></span>
-			<span class="mp-switch-label"><?php echo esc_html( $mnprcp_labels['status'] ); ?></span>
-		</label>
-		<p class="mp-help"><?php echo esc_html( $mnprcp_labels['status_help'] ); ?></p>
-	</div>
+	<aside class="mp-edit-side">
+		<div class="mp-card mp-publish">
+			<input type="hidden" name="mnprcp_core[status]" value="draft">
+			<label class="mp-switch" for="mp-core-status">
+				<input type="checkbox" id="mp-core-status" name="mnprcp_core[status]" value="publish"<?php checked( 'publish', $mnprcp_core['status'] ); ?>>
+				<span class="mp-switch-track" aria-hidden="true"></span>
+				<span class="mp-switch-label"><?php echo esc_html( $mnprcp_labels['status'] ); ?></span>
+			</label>
+			<p class="mp-help"><?php echo esc_html( $mnprcp_labels['status_help'] ); ?></p>
 
-	<div class="mp-actions mp-actions-sticky">
-		<button type="submit" class="mp-btn mp-btn-primary"><?php echo $d['post'] ? esc_html__( 'Save changes', 'mnpr-client-portal' ) : esc_html__( 'Add', 'mnpr-client-portal' ); ?></button>
-		<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] ) ); ?>" class="mp-btn"><?php esc_html_e( 'Cancel', 'mnpr-client-portal' ); ?></a>
-		<?php if ( $d['post'] ) : ?>
-			<?php if ( 'publish' === $d['post']->post_status && $mnprcp_section['public'] ) : ?>
-				<a href="<?php echo esc_url( get_permalink( $d['post'] ) ); ?>" class="mp-link" target="_blank" rel="noopener"><?php esc_html_e( 'View on website', 'mnpr-client-portal' ); ?></a>
+			<div class="mp-edit-save">
+				<button type="submit" class="mp-btn mp-btn-primary"><?php echo $d['post'] ? esc_html__( 'Save changes', 'mnpr-client-portal' ) : esc_html__( 'Add', 'mnpr-client-portal' ); ?></button>
+				<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] ) ); ?>" class="mp-btn"><?php esc_html_e( 'Cancel', 'mnpr-client-portal' ); ?></a>
+			</div>
+
+			<?php if ( $d['post'] ) : ?>
+				<p class="mp-edit-updated">
+					<?php
+					/* translators: %s: time since the entry was last changed, e.g. "5 minutes". */
+					echo esc_html( sprintf( __( 'Last saved %s ago', 'mnpr-client-portal' ), human_time_diff( (int) get_post_modified_time( 'U', true, $d['post'] ) ) ) );
+					?>
+				</p>
+				<div class="mp-edit-links">
+					<?php if ( 'publish' === $d['post']->post_status && $mnprcp_section['public'] ) : ?>
+						<a href="<?php echo esc_url( get_permalink( $d['post'] ) ); ?>" class="mp-link" target="_blank" rel="noopener"><?php echo MNPRCP_Portal_View::icon( 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?> <?php esc_html_e( 'View on website', 'mnpr-client-portal' ); ?></a>
+					<?php endif; ?>
+					<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $d['post']->ID . '/delete' ) ); ?>" class="mp-link mp-link-danger"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
+				</div>
 			<?php endif; ?>
-			<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $d['post']->ID . '/delete' ) ); ?>" class="mp-link mp-link-danger"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
-		<?php endif; ?>
+		</div>
+	</aside>
 	</div>
 </form>

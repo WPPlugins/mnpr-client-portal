@@ -4,7 +4,7 @@
  *
  * Registers abilities so AI agents (for example through the MCP Adapter) can
  * set up the portal and add content: see the setup, apply a preset, add,
- * change and remove sections and fields, fill in Site details and entries,
+ * change and remove sections and fields, fill in pages, Business details and entries,
  * and switch Coming soon mode. Every change goes through the same validator
  * and value checks as the admin screens and the portal. Only administrators
  * can use these abilities. Content is never deleted: removing a section or a
@@ -155,13 +155,13 @@ class MNPRCP_Abilities {
 		return array(
 			'get-setup'           => array(
 				'label'       => __( 'Get the portal setup', 'mnpr-client-portal' ),
-				'description' => 'Returns the whole MNPR Client Portal setup: every section with its fields and settings, the Site details fields, the portal appearance and address, and how many entries each section has. Start here before changing anything.',
+				'description' => 'Returns the whole MNPR Client Portal setup: every page and section with its fields and settings, the Business details fields, the portal appearance and address, and how many entries each section has. Start here before changing anything.',
 				'readonly'    => true,
 				'execute'     => array( __CLASS__, 'get_setup' ),
 			),
 			'list-field-types'    => array(
 				'label'       => __( 'List field types', 'mnpr-client-portal' ),
-				'description' => 'Lists the field types a field can use, with each type\'s extra settings and the value format to send when saving entries or Site details. Also lists the section icons.',
+				'description' => 'Lists the field types a field can use, with each type\'s extra settings and the value format to send when saving entries, pages or Business details. Also lists the section icons.',
 				'readonly'    => true,
 				'execute'     => array( __CLASS__, 'list_field_types' ),
 			),
@@ -173,7 +173,7 @@ class MNPRCP_Abilities {
 			),
 			'apply-preset'        => array(
 				'label'       => __( 'Apply a preset', 'mnpr-client-portal' ),
-				'description' => 'Replaces the current setup with a preset from list-presets. Existing content and Site details values are kept; fields the preset doesn\'t have stop showing and come back if added again. Needs confirm: true when the site already has a setup.',
+				'description' => 'Replaces the current setup with a preset from list-presets. Existing content, page content and Business details values are kept; fields the preset doesn\'t have stop showing and come back if added again. Needs confirm: true when the site already has a setup.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -197,13 +197,13 @@ class MNPRCP_Abilities {
 			),
 			'import-setup'        => array(
 				'label'       => __( 'Import a setup', 'mnpr-client-portal' ),
-				'description' => 'Replaces the current setup with one from export-setup (or a bare setup with sections and site_details). Set dry_run: true to only check it. Saving needs confirm: true. Existing content is kept.',
+				'description' => 'Replaces the current setup with one from export-setup (or a bare setup with sections, pages and site_details). Set dry_run: true to only check it. Saving needs confirm: true. Existing content is kept.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
 						'setup'   => array(
 							'type'                 => 'object',
-							'description'          => 'An export from export-setup, or an object with sections and site_details.',
+							'description'          => 'An export from export-setup, or an object with sections, pages and site_details.',
 							'additionalProperties' => true,
 						),
 						'dry_run' => array(
@@ -258,13 +258,13 @@ class MNPRCP_Abilities {
 			),
 			'save-field'          => array(
 				'label'       => __( 'Add or change a field', 'mnpr-client-portal' ),
-				'description' => 'Adds a field to a section (or to Site details with section "site_details"), or replaces the field with the same name. Field settings: name, label, type (see list-field-types), required, instructions, default, width (25, 33, 50, 66, 75 or 100), show_page, show_list, sub_fields for groups and repeaters, and the type\'s own settings such as choices. To rename a field, send old_name. Optional position (0 = first).',
+				'description' => 'Adds a field to a section or page (or to Business details with section "site_details"), or replaces the field with the same name. Field settings: name, label, type (see list-field-types), required, instructions, default, width (25, 33, 50, 66, 75 or 100), show_page, show_list, sub_fields for groups and repeaters, and the type\'s own settings such as choices. To rename a field, send old_name. Optional position (0 = first).',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
 						'section'  => array(
 							'type'        => 'string',
-							'description' => 'Section key, or "site_details".',
+							'description' => 'Section or page key, or "site_details" for Business details.',
 						),
 						'field'    => array_merge(
 							$object,
@@ -287,13 +287,13 @@ class MNPRCP_Abilities {
 			),
 			'remove-field'        => array(
 				'label'       => __( 'Remove a field', 'mnpr-client-portal' ),
-				'description' => 'Removes a field from a section or from Site details ("site_details"). Stored values are kept and come back if the field is added again. Needs confirm: true.',
+				'description' => 'Removes a field from a section, a page or Business details ("site_details"). Stored values are kept and come back if the field is added again. Needs confirm: true.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
 						'section' => array(
 							'type'        => 'string',
-							'description' => 'Section key, or "site_details".',
+							'description' => 'Section or page key, or "site_details" for Business details.',
 						),
 						'name'    => array(
 							'type'        => 'string',
@@ -308,15 +308,93 @@ class MNPRCP_Abilities {
 				'idempotent'  => true,
 				'execute'     => array( __CLASS__, 'remove_field' ),
 			),
+			'save-page'           => array(
+				'label'       => __( 'Add or change a page', 'mnpr-client-portal' ),
+				'description' => 'Adds a page (content that appears once, like an About page), or changes one when the key already exists. Only the settings you send are changed; sending fields replaces the whole field list (use save-field with the page key to change one field). Settings: key (lowercase letters, numbers, underscores; unique across pages and sections), label, icon, enabled, fields. Optional position (0 = first).',
+				'input'       => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'page'     => array_merge(
+							$object,
+							array( 'description' => 'Page settings. key is required.' )
+						),
+						'position' => array(
+							'type'    => 'integer',
+							'minimum' => 0,
+						),
+					),
+					'required'             => array( 'page' ),
+					'additionalProperties' => false,
+				),
+				'idempotent'  => true,
+				'execute'     => array( __CLASS__, 'save_page' ),
+			),
+			'remove-page'         => array(
+				'label'       => __( 'Remove a page', 'mnpr-client-portal' ),
+				'description' => 'Removes a page from the portal. Its saved content is kept and comes back if a page with the same key is added again. Needs confirm: true.',
+				'input'       => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'page'    => array(
+							'type'        => 'string',
+							'description' => 'Page key, as listed by get-setup.',
+						),
+						'confirm' => $confirm,
+					),
+					'required'             => array( 'page', 'confirm' ),
+					'additionalProperties' => false,
+				),
+				'destructive' => true,
+				'idempotent'  => true,
+				'execute'     => array( __CLASS__, 'remove_page' ),
+			),
+			'get-page-content'    => array(
+				'label'       => __( 'Get a page\'s content', 'mnpr-client-portal' ),
+				'description' => 'Returns a page\'s fields and their current values.',
+				'input'       => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'page' => array(
+							'type'        => 'string',
+							'description' => 'Page key, as listed by get-setup.',
+						),
+					),
+					'required'             => array( 'page' ),
+					'additionalProperties' => false,
+				),
+				'readonly'    => true,
+				'execute'     => array( __CLASS__, 'get_page_content' ),
+			),
+			'update-page-content' => array(
+				'label'       => __( 'Update a page\'s content', 'mnpr-client-portal' ),
+				'description' => 'Changes a page\'s values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid.',
+				'input'       => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'page'   => array(
+							'type'        => 'string',
+							'description' => 'Page key, as listed by get-setup.',
+						),
+						'values' => array_merge(
+							$object,
+							array( 'description' => 'Values keyed by field name.' )
+						),
+					),
+					'required'             => array( 'page', 'values' ),
+					'additionalProperties' => false,
+				),
+				'idempotent'  => true,
+				'execute'     => array( __CLASS__, 'update_page_content' ),
+			),
 			'get-site-details'    => array(
-				'label'       => __( 'Get Site details', 'mnpr-client-portal' ),
-				'description' => 'Returns the Site details fields and their current values (business name, phone, address, opening hours, logo and so on).',
+				'label'       => __( 'Get Business details', 'mnpr-client-portal' ),
+				'description' => 'Returns the Business details (formerly Site details) fields and their current values (business name, phone, address, opening hours, logo and so on).',
 				'readonly'    => true,
 				'execute'     => array( __CLASS__, 'get_site_details' ),
 			),
 			'update-site-details' => array(
-				'label'       => __( 'Update Site details', 'mnpr-client-portal' ),
-				'description' => 'Changes Site details values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid.',
+				'label'       => __( 'Update Business details', 'mnpr-client-portal' ),
+				'description' => 'Changes Business details (formerly Site details) values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -532,6 +610,12 @@ class MNPRCP_Abilities {
 			$section['portal']  = MNPRCP_Portal::url( $section['key'] );
 			$sections[]         = $section;
 		}
+		$pages = array();
+		foreach ( $config['pages'] as $page ) {
+			$page['portal']     = MNPRCP_Portal::url( $page['key'] );
+			$page['last_saved'] = MNPRCP_Values::page_saved_time( $page );
+			$pages[]            = $page;
+		}
 		$settings = MNPRCP_Settings::all();
 
 		return array(
@@ -545,6 +629,7 @@ class MNPRCP_Abilities {
 				'slug'        => $settings['slug'],
 			),
 			'is_blank'       => self::is_blank( $config ),
+			'pages'          => $pages,
 			'sections'       => $sections,
 			'site_details'   => $config['site_details'],
 			'coming_soon_on' => MNPRCP_Coming_Soon::is_on(),
@@ -833,12 +918,163 @@ class MNPRCP_Abilities {
 
 	/*
 	 * ---------------------------------------------------------------------
-	 * Site details.
+	 * Pages.
 	 * ---------------------------------------------------------------------
 	 */
 
 	/**
-	 * Get Site details.
+	 * Add or change a page.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $input Input.
+	 * @return array|WP_Error
+	 */
+	public static function save_page( $input ) {
+		$raw = MNPRCP_Validator::clean_input( (array) $input['page'] );
+		$key = isset( $raw['key'] ) ? (string) $raw['key'] : '';
+		if ( '' === $key ) {
+			return new WP_Error( 'mnprcp_missing_key', 'The page needs a key, e.g. "about" (lowercase letters, numbers and underscores).' );
+		}
+
+		$config = MNPRCP_Config::stored();
+		$index  = self::page_index( $config, $key );
+		if ( null === $index ) {
+			$config['pages'][] = $raw;
+			$index             = count( $config['pages'] ) - 1;
+			$created           = true;
+		} else {
+			$config['pages'][ $index ] = array_merge( $config['pages'][ $index ], $raw );
+			$created                   = false;
+		}
+		if ( isset( $input['position'] ) ) {
+			$config['pages'] = self::move( $config['pages'], $index, (int) $input['position'] );
+		}
+
+		$result = self::save_config( $config );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$saved             = MNPRCP_Config::stored();
+		$found             = self::page_index( $saved, $key );
+		$result['created'] = $created;
+		$result['page']    = null === $found ? null : $saved['pages'][ $found ];
+		unset( $result['setup'] );
+		return $result;
+	}
+
+	/**
+	 * Remove a page.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $input Input.
+	 * @return array|WP_Error
+	 */
+	public static function remove_page( $input ) {
+		if ( empty( $input['confirm'] ) ) {
+			return self::needs_confirm( 'Removing a page takes it out of the portal (its content is kept).' );
+		}
+		$config = MNPRCP_Config::stored();
+		$index  = self::page_index( $config, (string) $input['page'] );
+		if ( null === $index ) {
+			return self::unknown_page();
+		}
+		$removed = $config['pages'][ $index ];
+		array_splice( $config['pages'], $index, 1 );
+
+		$result = self::save_config( $config );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		return array(
+			'ok'      => true,
+			'removed' => $removed['key'],
+			'message' => sprintf( 'Removed "%s". Its content is kept and comes back if a page with the same key is added again.', $removed['label'] ),
+		);
+	}
+
+	/**
+	 * Get a page's content.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $input Input.
+	 * @return array|WP_Error
+	 */
+	public static function get_page_content( $input ) {
+		$config = MNPRCP_Config::stored();
+		$index  = self::page_index( $config, (string) $input['page'] );
+		if ( null === $index ) {
+			return self::unknown_page();
+		}
+		$page   = $config['pages'][ $index ];
+		$values = array();
+		foreach ( $page['fields'] as $field ) {
+			$values[ $field['name'] ] = MNPRCP_Values::get_page( $page, $field );
+		}
+		return array(
+			'key'        => $page['key'],
+			'label'      => $page['label'],
+			'enabled'    => $page['enabled'],
+			'fields'     => $page['fields'],
+			'values'     => (object) $values,
+			'last_saved' => MNPRCP_Values::page_saved_time( $page ),
+		);
+	}
+
+	/**
+	 * Update a page's content.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $input Input.
+	 * @return array|WP_Error
+	 */
+	public static function update_page_content( $input ) {
+		$config = MNPRCP_Config::stored();
+		$index  = self::page_index( $config, (string) $input['page'] );
+		if ( null === $index ) {
+			return self::unknown_page();
+		}
+		$page   = $config['pages'][ $index ];
+		$fields = $page['fields'];
+		if ( ! $fields ) {
+			return new WP_Error( 'mnprcp_no_fields', 'This page has no fields yet. Add some with save-field and the page key.' );
+		}
+		$given   = (array) $input['values'];
+		$unknown = array_diff( array_keys( $given ), wp_list_pluck( $fields, 'name' ) );
+		if ( $unknown ) {
+			return new WP_Error( 'mnprcp_unknown_fields', 'Unknown fields on this page: ' . implode( ', ', $unknown ) . '.' );
+		}
+
+		$values = array();
+		foreach ( $fields as $field ) {
+			$values[ $field['name'] ] = MNPRCP_Values::get_page( $page, $field );
+		}
+		MNPRCP_Values::allow_media_in( $fields, $values );
+		$values = array_merge( $values, self::input_values( $fields, $given ) );
+
+		$errors = MNPRCP_Values::save_page( $page, $values );
+		if ( $errors ) {
+			return self::invalid_values( $errors );
+		}
+		$out = self::get_page_content( $input );
+		return array(
+			'ok'      => true,
+			'message' => 'Page saved.',
+			'values'  => $out['values'],
+		);
+	}
+
+	/*
+	 * ---------------------------------------------------------------------
+	 * Business details (stored as site_details).
+	 * ---------------------------------------------------------------------
+	 */
+
+	/**
+	 * Get Business details.
 	 *
 	 * @return array
 	 */
@@ -856,7 +1092,7 @@ class MNPRCP_Abilities {
 	}
 
 	/**
-	 * Update Site details.
+	 * Update Business details.
 	 *
 	 * @param array $input Input.
 	 * @return array|WP_Error
@@ -864,12 +1100,12 @@ class MNPRCP_Abilities {
 	public static function update_site_details( $input ) {
 		$fields = MNPRCP_Config::stored()['site_details']['fields'];
 		if ( ! $fields ) {
-			return new WP_Error( 'mnprcp_no_site_details', 'This setup has no Site details fields. Add some with save-field and section "site_details".' );
+			return new WP_Error( 'mnprcp_no_site_details', 'This setup has no Business details fields. Add some with save-field and section "site_details".' );
 		}
 		$given   = (array) $input['values'];
 		$unknown = array_diff( array_keys( $given ), wp_list_pluck( $fields, 'name' ) );
 		if ( $unknown ) {
-			return new WP_Error( 'mnprcp_unknown_fields', 'Unknown Site details fields: ' . implode( ', ', $unknown ) . '.' );
+			return new WP_Error( 'mnprcp_unknown_fields', 'Unknown Business details fields: ' . implode( ', ', $unknown ) . '.' );
 		}
 
 		$values = array();
@@ -886,7 +1122,7 @@ class MNPRCP_Abilities {
 		$out = self::get_site_details();
 		return array(
 			'ok'      => true,
-			'message' => 'Site details saved.',
+			'message' => 'Business details saved.',
 			'values'  => $out['values'],
 		);
 	}
@@ -1223,6 +1459,7 @@ class MNPRCP_Abilities {
 			'ok'      => true,
 			'message' => 'Setup saved.',
 			'setup'   => array(
+				'pages'        => wp_list_pluck( $saved['config']['pages'], 'label', 'key' ),
 				'sections'     => wp_list_pluck( $saved['config']['sections'], 'label', 'key' ),
 				'site_details' => wp_list_pluck( $saved['config']['site_details']['fields'], 'label', 'name' ),
 			),
@@ -1236,7 +1473,7 @@ class MNPRCP_Abilities {
 	 * @return bool
 	 */
 	private static function is_blank( array $config ) {
-		return empty( $config['sections'] ) && empty( $config['site_details']['fields'] );
+		return empty( $config['sections'] ) && empty( $config['pages'] ) && empty( $config['site_details']['fields'] );
 	}
 
 	/**
@@ -1272,10 +1509,10 @@ class MNPRCP_Abilities {
 	}
 
 	/**
-	 * The field list of a section or of Site details.
+	 * The field list of a section, a page or Business details.
 	 *
 	 * @param array  $config Setup.
-	 * @param string $owner  Section key or "site_details".
+	 * @param string $owner  Section or page key, or "site_details".
 	 * @return array|WP_Error
 	 */
 	private static function field_list( array $config, $owner ) {
@@ -1283,24 +1520,46 @@ class MNPRCP_Abilities {
 			return $config['site_details']['fields'];
 		}
 		$index = self::section_index( $config, $owner );
-		return null === $index ? self::unknown_section() : $config['sections'][ $index ]['fields'];
+		if ( null !== $index ) {
+			return $config['sections'][ $index ]['fields'];
+		}
+		$index = self::page_index( $config, $owner );
+		return null === $index ? self::unknown_section() : $config['pages'][ $index ]['fields'];
 	}
 
 	/**
 	 * Put a field list back into a setup.
 	 *
 	 * @param array  $config Setup.
-	 * @param string $owner  Section key or "site_details".
+	 * @param string $owner  Section or page key, or "site_details".
 	 * @param array  $fields Fields.
 	 * @return array
 	 */
 	private static function put_field_list( array $config, $owner, array $fields ) {
 		if ( 'site_details' === $owner ) {
 			$config['site_details']['fields'] = array_values( $fields );
-		} else {
+		} elseif ( null !== self::section_index( $config, $owner ) ) {
 			$config['sections'][ self::section_index( $config, $owner ) ]['fields'] = array_values( $fields );
+		} else {
+			$config['pages'][ self::page_index( $config, $owner ) ]['fields'] = array_values( $fields );
 		}
 		return $config;
+	}
+
+	/**
+	 * Position of a page in a setup.
+	 *
+	 * @param array  $config Setup.
+	 * @param string $key    Page key.
+	 * @return int|null
+	 */
+	private static function page_index( array $config, $key ) {
+		foreach ( $config['pages'] as $i => $page ) {
+			if ( isset( $page['key'] ) && $page['key'] === $key ) {
+				return (int) $i;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -1455,7 +1714,16 @@ class MNPRCP_Abilities {
 	 * @return WP_Error
 	 */
 	private static function unknown_section() {
-		return new WP_Error( 'mnprcp_unknown_section', 'There\'s no section with that key. Use get-setup to see the section keys.', array( 'status' => 404 ) );
+		return new WP_Error( 'mnprcp_unknown_section', 'There\'s no section or page with that key. Use get-setup to see the keys.', array( 'status' => 404 ) );
+	}
+
+	/**
+	 * Error: unknown page.
+	 *
+	 * @return WP_Error
+	 */
+	private static function unknown_page() {
+		return new WP_Error( 'mnprcp_unknown_page', 'There\'s no page with that key. Use get-setup to see the page keys.', array( 'status' => 404 ) );
 	}
 
 	/**

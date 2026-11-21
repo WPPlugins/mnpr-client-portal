@@ -33,6 +33,7 @@ class MNPRCP_Admin {
 		add_action( 'admin_bar_menu', array( __CLASS__, 'admin_bar_link' ), 80 );
 		add_action( 'admin_init', array( __CLASS__, 'privacy_policy' ) );
 		MNPRCP_Admin_Setup::init();
+		MNPRCP_Admin_Content::init();
 		MNPRCP_Admin_Settings::init();
 		MNPRCP_Admin_Tools::init();
 		MNPRCP_Admin_Pro::init();
@@ -67,10 +68,8 @@ class MNPRCP_Admin {
 			'dashicons-groups',
 			58
 		);
-		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Sections and fields', 'mnpr-client-portal' ), __( 'Sections & fields', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Setup::PAGE, array( 'MNPRCP_Admin_Setup', 'render' ) );
-		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Displaying content', 'mnpr-client-portal' ), __( 'Displaying content', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Display::PAGE, array( 'MNPRCP_Admin_Display', 'render' ) );
-		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Appearance', 'mnpr-client-portal' ), __( 'Appearance', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Settings::PAGE_APPEARANCE, array( 'MNPRCP_Admin_Settings', 'render_appearance' ) );
-		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Access', 'mnpr-client-portal' ), __( 'Access', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Settings::PAGE_ACCESS, array( 'MNPRCP_Admin_Settings', 'render_access' ) );
+		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Content', 'mnpr-client-portal' ), __( 'Content', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Setup::PAGE, array( 'MNPRCP_Admin_Setup', 'render' ) );
+		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Portal', 'mnpr-client-portal' ), __( 'Portal', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Settings::PAGE_PORTAL, array( 'MNPRCP_Admin_Settings', 'render_portal' ) );
 		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Coming soon', 'mnpr-client-portal' ), __( 'Coming soon', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Coming_Soon::PAGE, array( 'MNPRCP_Admin_Coming_Soon', 'render' ) );
 		self::$hooks[] = add_submenu_page( MNPRCP_Admin_Setup::PAGE, __( 'Tools', 'mnpr-client-portal' ), __( 'Tools', 'mnpr-client-portal' ), self::CAP, MNPRCP_Admin_Tools::PAGE, array( 'MNPRCP_Admin_Tools', 'render' ) );
 
@@ -127,13 +126,14 @@ class MNPRCP_Admin {
 		if ( ! in_array( $hook, self::$hooks, true ) ) {
 			return;
 		}
-		wp_enqueue_style( 'mnprcp-admin', MNPRCP_URL . 'assets/admin.css', array(), self::version( 'admin.css' ) );
+		wp_enqueue_style( 'mnprcp-ui', MNPRCP_URL . 'assets/ui.css', array(), self::version( 'ui.css' ) );
+		wp_enqueue_style( 'mnprcp-admin', MNPRCP_URL . 'assets/admin.css', array( 'mnprcp-ui' ), self::version( 'admin.css' ) );
 
-		if ( false !== strpos( $hook, MNPRCP_Admin_Display::PAGE ) ) {
+		if ( false !== strpos( $hook, MNPRCP_Admin_Tools::PAGE ) ) {
 			wp_enqueue_script( 'mnprcp-admin-copy', MNPRCP_URL . 'assets/admin-copy.js', array(), self::version( 'admin-copy.js' ), true );
 		}
 
-		if ( false !== strpos( $hook, MNPRCP_Admin_Settings::PAGE_APPEARANCE ) || false !== strpos( $hook, MNPRCP_Admin_Coming_Soon::PAGE ) ) {
+		if ( false !== strpos( $hook, MNPRCP_Admin_Settings::PAGE_PORTAL ) || false !== strpos( $hook, MNPRCP_Admin_Coming_Soon::PAGE ) ) {
 			wp_enqueue_style( 'wp-color-picker' );
 			wp_enqueue_media();
 			wp_enqueue_script( 'mnprcp-admin-appearance', MNPRCP_URL . 'assets/admin-appearance.js', array( 'jquery', 'wp-color-picker' ), self::version( 'admin-appearance.js' ), true );

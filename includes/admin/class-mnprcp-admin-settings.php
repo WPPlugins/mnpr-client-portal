@@ -1,6 +1,6 @@
 <?php
 /**
- * Appearance and Access screens.
+ * Portal screen (appearance and access).
  *
  * @package MNPR_Client_Portal
  */
@@ -14,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class MNPRCP_Admin_Settings {
 
+	const PAGE_PORTAL = 'mnprcp-portal';
+
+	/**
+	 * Old screen slugs (before 1.4.0), redirected to the Portal screen.
+	 */
 	const PAGE_APPEARANCE = 'mnprcp-appearance';
 	const PAGE_ACCESS     = 'mnprcp-access';
 
@@ -23,22 +28,79 @@ class MNPRCP_Admin_Settings {
 	public static function init() {
 		add_action( 'admin_post_mnprcp_save_appearance', array( __CLASS__, 'save_appearance' ) );
 		add_action( 'admin_post_mnprcp_save_access', array( __CLASS__, 'save_access' ) );
+		add_action( 'admin_page_access_denied', array( __CLASS__, 'redirect_old_screens' ) );
 	}
 
 	/**
-	 * Appearance screen.
+	 * Send bookmarks to the screens merged in 1.4.0 to where they now live.
+	 * Runs just before WordPress refuses a page it doesn't know.
 	 */
-	public static function render_appearance() {
+	public static function redirect_old_screens() {
 		if ( ! current_user_can( MNPRCP_Admin::CAP ) ) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only: which old screen was asked for.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$map  = array(
+			self::PAGE_APPEARANCE => 'admin.php?page=' . self::PAGE_PORTAL,
+			self::PAGE_ACCESS     => 'admin.php?page=' . self::PAGE_PORTAL . '#access',
+			'mnprcp-display'      => 'admin.php?page=' . MNPRCP_Admin_Setup::PAGE . '&tab=web',
+		);
+		if ( isset( $map[ $page ] ) ) {
+			wp_safe_redirect( admin_url( $map[ $page ] ) );
+			exit;
+		}
+	}
+
+	/**
+	 * Portal screen: how the portal looks and who can use it.
+	 */
+	public static function render_portal() {
+		if ( ! current_user_can( MNPRCP_Admin::CAP ) ) {
+			return;
+		}
+		?>
+		<div class="wrap mnprcp-wrap mnprcp-ui mnprcp-portal-screen">
+			<?php MNPRCP_Admin::header( __( 'Portal', 'mnpr-client-portal' ) ); ?>
+			<?php MNPRCP_Admin::show_flash(); ?>
+			<p class="mnprcp-lead"><?php esc_html_e( 'How the portal looks to your clients, and who can log in to it.', 'mnpr-client-portal' ); ?></p>
+			<?php self::appearance_form(); ?>
+			<?php self::access_form(); ?>
+			<?php
+			/**
+			 * Print a card at the end of the Portal screen (Pro adds White label here).
+			 *
+			 * @since 1.4.0
+			 */
+			do_action( 'mnprcp_portal_screen_after' );
+			?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Old Appearance screen: now part of the Portal screen.
+	 */
+	public static function render_appearance() {
+		self::render_portal();
+	}
+
+	/**
+	 * Old Access screen: now part of the Portal screen.
+	 */
+	public static function render_access() {
+		self::render_portal();
+	}
+
+	/**
+	 * Appearance form.
+	 */
+	private static function appearance_form() {
 		$s    = MNPRCP_Settings::all();
 		$logo = $s['logo'] ? wp_get_attachment_image_url( $s['logo'], 'medium' ) : '';
 		?>
-		<div class="wrap mnprcp-wrap">
-			<?php MNPRCP_Admin::header( __( 'Appearance', 'mnpr-client-portal' ) ); ?>
-			<?php MNPRCP_Admin::show_flash(); ?>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mnprcp-card mnprcp-narrow">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mn-card mnprcp-portal-card" id="appearance">
+				<h2 class="mnprcp-card-title"><?php esc_html_e( 'Look and address', 'mnpr-client-portal' ); ?></h2>
 				<input type="hidden" name="action" value="mnprcp_save_appearance">
 				<?php wp_nonce_field( 'mnprcp_save_appearance' ); ?>
 
@@ -57,8 +119,8 @@ class MNPRCP_Admin_Settings {
 								<img src="<?php echo esc_url( $logo ); ?>" alt="">
 							<?php endif; ?>
 						</div>
-						<button type="button" class="button" data-logo-choose><?php esc_html_e( 'Choose logo', 'mnpr-client-portal' ); ?></button>
-						<button type="button" class="button-link mnprcp-link-danger" data-logo-remove<?php echo $logo ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'mnpr-client-portal' ); ?></button>
+						<button type="button" class="mn-btn mn-btn-outline mn-btn-sm" data-logo-choose><?php esc_html_e( 'Choose logo', 'mnpr-client-portal' ); ?></button>
+						<button type="button" class="mn-btn mn-btn-ghost mn-btn-sm mnprcp-link-danger" data-logo-remove<?php echo $logo ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove', 'mnpr-client-portal' ); ?></button>
 					</div>
 					<p class="description"><?php esc_html_e( 'Replaces the portal name at the top of the portal. A wide logo around 300 × 100 pixels works well.', 'mnpr-client-portal' ); ?></p>
 				</div>
@@ -81,9 +143,8 @@ class MNPRCP_Admin_Settings {
 					<p class="description"><?php esc_html_e( 'If you change this, let your clients know the new address.', 'mnpr-client-portal' ); ?></p>
 				</div>
 
-				<?php submit_button( __( 'Save appearance', 'mnpr-client-portal' ) ); ?>
-			</form>
-		</div>
+				<p class="mnprcp-card-foot"><button type="submit" class="mn-btn mn-btn-primary"><?php esc_html_e( 'Save', 'mnpr-client-portal' ); ?></button></p>
+		</form>
 		<?php
 	}
 
@@ -112,28 +173,22 @@ class MNPRCP_Admin_Settings {
 		if ( $errors ) {
 			MNPRCP_Admin::flash( 'error', __( 'Saved, with these exceptions:', 'mnpr-client-portal' ), $errors );
 		} else {
-			MNPRCP_Admin::flash( 'success', __( 'Appearance saved.', 'mnpr-client-portal' ) );
+			MNPRCP_Admin::flash( 'success', __( 'Changes saved.', 'mnpr-client-portal' ) );
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_APPEARANCE ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_PORTAL ) );
 		exit;
 	}
 
 	/**
-	 * Access screen.
+	 * Access form.
 	 */
-	public static function render_access() {
-		if ( ! current_user_can( MNPRCP_Admin::CAP ) ) {
-			return;
-		}
+	private static function access_form() {
 		$roles = wp_roles()->roles;
 		?>
-		<div class="wrap mnprcp-wrap">
-			<?php MNPRCP_Admin::header( __( 'Access', 'mnpr-client-portal' ) ); ?>
-			<?php MNPRCP_Admin::show_flash(); ?>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mnprcp-card mnprcp-narrow">
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mn-card mnprcp-portal-card" id="access">
+				<h2 class="mnprcp-card-title"><?php esc_html_e( 'Who can use the portal', 'mnpr-client-portal' ); ?></h2>
 				<input type="hidden" name="action" value="mnprcp_save_access">
 				<?php wp_nonce_field( 'mnprcp_save_access' ); ?>
-				<h2><?php esc_html_e( 'Who can use the portal', 'mnpr-client-portal' ); ?></h2>
 				<p class="description">
 					<?php
 					printf(
@@ -179,11 +234,10 @@ class MNPRCP_Admin_Settings {
 						<?php endforeach; ?>
 					</tbody>
 				</table>
-				<p><a class="button" href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>"><?php esc_html_e( 'Add a portal user', 'mnpr-client-portal' ); ?></a></p>
-				<p class="description"><?php esc_html_e( 'To limit portal users to the entries they added themselves, use "Portal users only see entries they added" in each section\'s settings.', 'mnpr-client-portal' ); ?></p>
-				<?php submit_button( __( 'Save access', 'mnpr-client-portal' ) ); ?>
-			</form>
-		</div>
+				<p><a class="mn-btn mn-btn-outline mn-btn-sm" href="<?php echo esc_url( admin_url( 'user-new.php' ) ); ?>"><?php esc_html_e( 'Add a portal user', 'mnpr-client-portal' ); ?></a></p>
+				<p class="description"><?php esc_html_e( 'To limit portal users to the entries they added themselves, use "Portal users only see entries they added" in each list\'s settings.', 'mnpr-client-portal' ); ?></p>
+				<p class="mnprcp-card-foot"><button type="submit" class="mn-btn mn-btn-primary"><?php esc_html_e( 'Save', 'mnpr-client-portal' ); ?></button></p>
+		</form>
 		<?php
 	}
 
@@ -207,8 +261,8 @@ class MNPRCP_Admin_Settings {
 				$role->remove_cap( MNPRCP_Roles::CAP );
 			}
 		}
-		MNPRCP_Admin::flash( 'success', __( 'Access saved.', 'mnpr-client-portal' ) );
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_ACCESS ) );
+		MNPRCP_Admin::flash( 'success', __( 'Changes saved.', 'mnpr-client-portal' ) );
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE_PORTAL . '#access' ) );
 		exit;
 	}
 }

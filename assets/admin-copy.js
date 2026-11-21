@@ -21,19 +21,23 @@
 	}
 
 	function done( btn, ok ) {
-		var label = btn.getAttribute( 'data-label' ) || btn.textContent;
+		// Buttons with an icon keep it: only their [data-copy-label] text changes.
+		var target = btn.querySelector( '[data-copy-label]' ) || btn;
+		var label = btn.getAttribute( 'data-label' ) || target.textContent;
 		btn.setAttribute( 'data-label', label );
-		btn.textContent = ok ? ( btn.getAttribute( 'data-done' ) || 'Copied' ) : ( btn.getAttribute( 'data-failed' ) || 'Select and copy' );
+		target.textContent = ok ? ( btn.getAttribute( 'data-done' ) || 'Copied' ) : ( btn.getAttribute( 'data-failed' ) || 'Select and copy' );
 		btn.classList.toggle( 'is-copied', ok );
+		btn.classList.toggle( 'is-done', ok );
 		var live = document.getElementById( 'mnprcp-copy-live' );
 		if ( live ) {
-			live.textContent = btn.textContent;
+			live.textContent = target.textContent;
 		}
 		clearTimeout( btn._mnprcpTimer );
 		btn._mnprcpTimer = setTimeout( function () {
-			btn.textContent = label;
+			target.textContent = label;
 			btn.classList.remove( 'is-copied' );
-		}, 1600 );
+			btn.classList.remove( 'is-done' );
+		}, 2000 );
 	}
 
 	document.addEventListener( 'click', function ( e ) {

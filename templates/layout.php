@@ -40,33 +40,72 @@ $mnprcp_user    = wp_get_current_user();
 				<?php echo MNPRCP_Portal_View::icon( 'dashboard' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 				<span><?php esc_html_e( 'Dashboard', 'mnpr-client-portal' ); ?></span>
 			</a>
-			<?php foreach ( mnprcp_get_sections() as $mnprcp_section ) : ?>
-				<?php
+			<?php
+			// Menu groups, in the same order as the dashboard: Pages, Lists, any
+			// groups add-ons add (such as Pro's online store), then Settings.
+			/** This filter is documented in templates/dashboard.php */
+			$mnprcp_groups            = (array) apply_filters(
+				'mnprcp_dashboard_groups',
+				array(
+					'pages'   => __( 'Pages', 'mnpr-client-portal' ),
+					'content' => __( 'Lists', 'mnpr-client-portal' ),
+				)
+			);
+			$mnprcp_groups['pages']   = __( 'Pages', 'mnpr-client-portal' );
+			$mnprcp_groups['content'] = __( 'Lists', 'mnpr-client-portal' );
+			unset( $mnprcp_groups['settings'] );
+			$mnprcp_groups['settings'] = __( 'Settings', 'mnpr-client-portal' );
+
+			$mnprcp_links = array_fill_keys( array_keys( $mnprcp_groups ), array() );
+			foreach ( MNPRCP_Config::get()['pages'] as $mnprcp_page ) {
+				if ( MNPRCP_Roles::can_manage_page( $mnprcp_page ) ) {
+					$mnprcp_links['pages'][] = array( MNPRCP_Portal::url( $mnprcp_page['key'] ), $mnprcp_page['icon'], $mnprcp_page['label'], 'page-' . $mnprcp_page['key'] );
+				}
+			}
+			foreach ( mnprcp_get_sections() as $mnprcp_section ) {
 				if ( ! MNPRCP_Roles::can_manage_section( $mnprcp_section ) ) {
 					continue;
 				}
-				$mnprcp_is = 'section-' . $mnprcp_section['key'] === $mnprcp_current;
-				?>
-				<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] ) ); ?>" class="<?php echo $mnprcp_is ? 'is-current' : ''; ?>"<?php echo $mnprcp_is ? ' aria-current="page"' : ''; ?>>
-					<?php echo MNPRCP_Portal_View::icon( $mnprcp_section['icon'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-					<span><?php echo esc_html( $mnprcp_section['label'] ); ?></span>
-				</a>
-			<?php endforeach; ?>
-			<?php if ( MNPRCP_Config::get()['site_details']['fields'] ) : ?>
-				<a href="<?php echo esc_url( MNPRCP_Portal::url( 'site-details' ) ); ?>" class="<?php echo 'site-details' === $mnprcp_current ? 'is-current' : ''; ?>"<?php echo 'site-details' === $mnprcp_current ? ' aria-current="page"' : ''; ?>>
-					<?php echo MNPRCP_Portal_View::icon( 'settings' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
-					<span><?php echo esc_html( MNPRCP_Config::get()['site_details']['label'] ); ?></span>
-				</a>
-			<?php endif; ?>
-			<?php
-			/**
-			 * Add links to the portal menu, e.g. with MNPRCP_Portal_View::nav_link().
-			 *
-			 * @since 1.1.0
-			 *
-			 * @param string $current Current menu item.
-			 */
-			do_action( 'mnprcp_portal_nav', $mnprcp_current );
+				/** This filter is documented in templates/dashboard.php */
+				$mnprcp_g = (string) apply_filters( 'mnprcp_dashboard_group', 'content', $mnprcp_section );
+				$mnprcp_g = isset( $mnprcp_links[ $mnprcp_g ] ) && 'pages' !== $mnprcp_g ? $mnprcp_g : 'content';
+
+				$mnprcp_links[ $mnprcp_g ][] = array( MNPRCP_Portal::url( $mnprcp_section['key'] ), $mnprcp_section['icon'], $mnprcp_section['label'], 'section-' . $mnprcp_section['key'] );
+			}
+			if ( MNPRCP_Config::get()['site_details']['fields'] ) {
+				$mnprcp_links['settings'][] = array( MNPRCP_Portal::url( 'site-details' ), 'home', MNPRCP_Config::get()['site_details']['label'], 'site-details' );
+			}
+
+			foreach ( $mnprcp_groups as $mnprcp_key => $mnprcp_label ) {
+				ob_start();
+				foreach ( $mnprcp_links[ $mnprcp_key ] as $mnprcp_link ) {
+					MNPRCP_Portal_View::nav_link( $mnprcp_link[0], $mnprcp_link[1], $mnprcp_link[2], $mnprcp_link[3] === $mnprcp_current );
+				}
+				if ( 'content' === $mnprcp_key ) {
+					/**
+					 * Add links to the portal menu, after the lists.
+					 * Prefer mnprcp_portal_nav_group to put links in a group.
+					 *
+					 * @since 1.1.0
+					 *
+					 * @param string $current Current menu item.
+					 */
+					do_action( 'mnprcp_portal_nav', $mnprcp_current );
+				}
+				/**
+				 * Add links to one group of the portal menu, e.g. with MNPRCP_Portal_View::nav_link().
+				 *
+				 * @since 1.4.0
+				 *
+				 * @param string $group   Group key: "pages", "content", "settings" or one added with mnprcp_dashboard_groups.
+				 * @param string $current Current menu item.
+				 */
+				do_action( 'mnprcp_portal_nav_group', $mnprcp_key, $mnprcp_current );
+				$mnprcp_html = trim( (string) ob_get_clean() );
+				if ( '' !== $mnprcp_html ) {
+					echo '<p class="mp-nav-label">' . esc_html( $mnprcp_label ) . '</p>' . $mnprcp_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- links built and escaped by nav_link().
+				}
+			}
 			?>
 		</nav>
 		<div class="mp-sidebar-foot">

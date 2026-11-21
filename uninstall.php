@@ -2,7 +2,7 @@
 /**
  * Runs when the plugin is deleted.
  *
- * Content (posts and their values) is always kept. The setup, Site details,
+ * List content (posts and their values) is always kept. The setup, Business details, page content,
  * temporary data and the Portal user role are only removed if the site owner
  * chose that in Client Portal → Tools.
  *
@@ -38,6 +38,9 @@ function mnprcp_uninstall_site() {
 			$role->remove_cap( 'mnprcp_portal' );
 		}
 	}
+
+	// The "Pro" notice's dismissed flag.
+	delete_metadata( 'user', 0, 'mnprcp_pro_notice_dismissed', '', true );
 }
 
 if ( is_multisite() ) {

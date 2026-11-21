@@ -389,5 +389,31 @@
 		} );
 	} );
 
+	// "…" menus: one open at a time; close on an outside click or Escape.
+	document.addEventListener( 'click', function ( e ) {
+		document.querySelectorAll( 'details.mp-more[open]' ).forEach( function ( d ) {
+			if ( ! d.contains( e.target ) ) {
+				d.removeAttribute( 'open' );
+			}
+		} );
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( 'Escape' !== e.key ) {
+			return;
+		}
+		document.querySelectorAll( 'details.mp-more[open]' ).forEach( function ( d ) {
+			d.removeAttribute( 'open' );
+			d.querySelector( 'summary' ).focus();
+		} );
+	} );
+
+	// After "Saved", tidy the address so a refresh doesn't show the message again.
+	if ( window.history.replaceState && /[?&](saved|deleted)=/.test( window.location.search ) ) {
+		var url = new URL( window.location.href );
+		url.searchParams.delete( 'saved' );
+		url.searchParams.delete( 'deleted' );
+		window.history.replaceState( null, '', url.toString() );
+	}
+
 	initRich( document );
 } )();

@@ -339,6 +339,64 @@ class MNPRCP_Portal_Content {
 	}
 
 	/**
+	 * A page's form (content that appears once, such as the About page text).
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $page Page definition.
+	 */
+	public static function page( array $page ) {
+		$fields = $page['fields'];
+		$values = array();
+		foreach ( $fields as $field ) {
+			$values[ $field['name'] ] = MNPRCP_Values::get_page( $page, $field );
+		}
+		$errors = array();
+		MNPRCP_Values::allow_media_in( $fields, $values );
+
+		if ( MNPRCP_Portal::is_post() ) {
+			if ( ! ( isset( $_POST['_mnprcp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_mnprcp_nonce'] ) ), 'mnprcp_page_' . $page['key'] ) ) ) {
+				$errors['_form'] = array( __( 'Your session timed out, so nothing was saved. Please try again.', 'mnpr-client-portal' ) );
+			} else {
+				$input = isset( $_POST['mnprcp'] ) && is_array( $_POST['mnprcp'] ) ? wp_unslash( $_POST['mnprcp'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Each value is sanitised by its field type in MNPRCP_Values::prepare().
+				$files = isset( $_FILES['mnprcp_files'] ) ? MNPRCP_Uploads::tree( $_FILES['mnprcp_files'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+				MNPRCP_Uploads::merge( $fields, $input, $files, 0, $errors );
+
+				MNPRCP_Rich_Text::start( $values );
+				try {
+					$prepared = MNPRCP_Values::prepare( $fields, $input );
+					foreach ( $prepared['errors'] as $name => $msgs ) {
+						$errors[ $name ] = array_merge( isset( $errors[ $name ] ) ? $errors[ $name ] : array(), $msgs );
+					}
+					$values = $prepared['values'];
+					if ( ! $errors ) {
+						MNPRCP_Values::save_page( $page, $prepared['values'] );
+					}
+				} finally {
+					MNPRCP_Rich_Text::stop();
+				}
+				if ( ! $errors ) {
+					MNPRCP_Portal::redirect( $page['key'], array( 'saved' => 'updated' ) );
+				}
+			}
+		}
+
+		MNPRCP_Portal_View::render(
+			'page',
+			array(
+				'title'  => $page['label'],
+				'nav'    => 'page-' . $page['key'],
+				'page'   => $page,
+				'fields' => $fields,
+				'values' => $values,
+				'errors' => $errors,
+				'notice' => self::notice_from_query(),
+				'saved'  => MNPRCP_Values::page_saved_time( $page ),
+			)
+		);
+	}
+
+	/**
 	 * Site details form.
 	 */
 	public static function site_details() {

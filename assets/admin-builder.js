@@ -1,4 +1,4 @@
-/* MNPR Client Portal – setup builder */
+/* MNPR Client Portal – Content screen (setup builder) */
 ( function ( $ ) {
 	'use strict';
 
@@ -10,6 +10,7 @@
 	var S = data.strings;
 	var cfg = JSON.parse( JSON.stringify( data.config ) );
 	cfg.sections = cfg.sections || [];
+	cfg.pages = cfg.pages || [];
 	cfg.site_details = cfg.site_details || { label: S.siteDetails, fields: [] };
 	cfg.site_details.fields = cfg.site_details.fields || [];
 	// Empty settings come from PHP as [] rather than {}: make keyed settings objects
@@ -22,25 +23,58 @@
 			s.supports = { title: true, editor: false, thumbnail: false };
 		}
 	} );
+	cfg.pages.forEach( function ( p ) {
+		p.fields = p.fields || [];
+	} );
 
 	var types = {};
 	data.types.forEach( function ( t ) {
 		types[ t.name ] = t;
 	} );
 
-	var selected = cfg.sections.length ? 0 : 'site';
+	// What's selected: a page, a list (section) or Business details, and which tab.
+	var sel = cfg.pages.length ? { kind: 'page', i: 0 } : ( cfg.sections.length ? { kind: 'list', i: 0 } : { kind: 'site', i: 0 } );
+	var tab = 'fields';
 	if ( '__site' === data.focus ) {
-		selected = 'site';
+		sel = { kind: 'site', i: 0 };
 	} else if ( data.focus ) {
 		cfg.sections.forEach( function ( s, i ) {
 			if ( s.label === data.focus ) {
-				selected = i;
+				sel = { kind: 'list', i: i };
+			}
+		} );
+		cfg.pages.forEach( function ( p, i ) {
+			if ( p.label === data.focus ) {
+				sel = { kind: 'page', i: i };
 			}
 		} );
 	}
-	var reg = {}; // runtime id -> object (sections, fields) or array (field lists)
+	if ( data.tab && [ 'fields', 'content', 'web', 'settings' ].indexOf( data.tab ) !== -1 ) {
+		tab = data.tab;
+	}
+	if ( data.select ) {
+		var parts = String( data.select ).split( ':' );
+		if ( 'site' === parts[ 0 ] ) {
+			sel = { kind: 'site', i: 0 };
+		} else if ( 'page' === parts[ 0 ] ) {
+			cfg.pages.forEach( function ( p, i ) {
+				if ( p.key === parts[ 1 ] ) {
+					sel = { kind: 'page', i: i };
+				}
+			} );
+		} else if ( 'list' === parts[ 0 ] ) {
+			cfg.sections.forEach( function ( s, i ) {
+				if ( s.key === parts[ 1 ] ) {
+					sel = { kind: 'list', i: i };
+				}
+			} );
+		}
+	}
+
+	var reg = {}; // runtime id -> object (sections, pages, fields) or array (field lists)
 	var uid = 0;
 	var confirmingRemove = false;
+	var addKind = 'page';
 
 	function id( obj ) {
 		if ( ! obj.__id ) {
@@ -80,193 +114,226 @@
 		return n;
 	}
 
+	function uniqueKey( key, self ) {
+		var base = key || 'page';
+		var n = base;
+		var i = 2;
+		var taken = function ( v ) {
+			return cfg.sections.concat( cfg.pages ).some( function ( o ) {
+				return o !== self && o.key === v;
+			} ) || ( data.reserved.sections || [] ).indexOf( v ) !== -1;
+		};
+		while ( taken( n ) ) {
+			n = ( base + '_' + i++ ).slice( 0, 32 );
+		}
+		return n;
+	}
+
+	// A page's key from its name: "About page" gives "about", not "about_page".
+	function pageKey( label ) {
+		var k = slug( label, 32 );
+		return k.replace( /_page$/, '' ) || k;
+	}
+
+	function current() {
+		if ( 'page' === sel.kind ) {
+			return cfg.pages[ sel.i ] || null;
+		}
+		if ( 'list' === sel.kind ) {
+			return cfg.sections[ sel.i ] || null;
+		}
+		return cfg.site_details;
+	}
+
+	/* ---------------- Icons ---------------- */
+
+	var ICON = {
+		page: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>',
+		list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+		home: '<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',
+		plus: '<path d="M12 5v14M5 12h14"/>',
+		copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/>',
+		dots: '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
+		grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
+		close: '<path d="M6 6l12 12M18 6L6 18"/>',
+		chevron: '<path d="M9 6l6 6-6 6"/>',
+		external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+	};
+
+	function icon( name, size ) {
+		var filled = 'grip' === name || 'dots' === name;
+		return '<svg width="' + ( size || 16 ) + '" height="' + ( size || 16 ) + '" viewBox="0 0 24 24" fill="' + ( filled ? 'currentColor' : 'none' ) + '" stroke="' + ( filled ? 'none' : 'currentColor' ) + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ( ICON[ name ] || ICON.page ) + '</svg>';
+	}
+
 	/* ---------------- Dirty state ---------------- */
 
-	var dirtyEl = document.querySelector( '.mnprcp-dirty' );
+	var dirtyEl = document.querySelector( '[data-mnprcp-dirty]' );
+	var saveBtn = document.querySelector( '[data-mnprcp-save]' );
+	var isDirty = false;
 	function dirty() {
+		isDirty = true;
 		if ( dirtyEl ) {
 			dirtyEl.hidden = false;
 		}
+		if ( saveBtn ) {
+			saveBtn.disabled = false;
+		}
+	}
+	window.addEventListener( 'beforeunload', function ( e ) {
+		if ( isDirty ) {
+			e.preventDefault();
+			e.returnValue = '';
+		}
+	} );
+
+	/* ---------------- Shortcodes for a field ---------------- */
+
+	function shortcodeFor( f, owner ) {
+		var name = f.name || 'field_name';
+		if ( 'page' === owner.kind ) {
+			return '[mnprcp_page page="' + ( owner.obj.key || 'page' ) + '" name="' + name + '"]';
+		}
+		if ( 'site' === owner.kind ) {
+			return '[mnprcp_site name="' + name + '"]';
+		}
+		return '[mnprcp_field name="' + name + '"]';
+	}
+
+	function owner() {
+		return { kind: sel.kind, obj: current() };
 	}
 
 	/* ---------------- Rendering ---------------- */
 
 	function render() {
 		reg = {};
+		var obj = current();
 		var html = '<div class="mnprcp-cols">';
-		html += '<nav class="mnprcp-nav" aria-label="' + esc( S.sections ) + '">';
-		html += '<h2>' + esc( S.sections ) + '</h2>';
-		html += '<ul class="mnprcp-nav-list" data-sortable="sections">';
-		cfg.sections.forEach( function ( s, i ) {
-			html += '<li data-obj="' + id( s ) + '" class="' + ( selected === i ? 'is-current' : '' ) + '">' +
-				'<span class="mnprcp-handle dashicons dashicons-menu" title="' + esc( S.dragToReorder ) + '" aria-hidden="true"></span>' +
-				'<button type="button" data-act="select" data-i="' + i + '">' + esc( s.label || S.newSection ) +
-				( false === s.enabled ? ' <span class="mnprcp-badge">' + esc( S.off ) + '</span>' : '' ) + '</button></li>';
-		} );
-		html += '</ul>';
-		html += '<button type="button" class="button mnprcp-add-section" data-act="add-section"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span> ' + esc( S.addSection ) + '</button>';
-		html += '<ul class="mnprcp-nav-list mnprcp-nav-site"><li class="' + ( 'site' === selected ? 'is-current' : '' ) + '"><button type="button" data-act="select" data-i="site"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span> ' + esc( cfg.site_details.label || S.siteDetails ) + '</button></li></ul>';
+
+		// Left: everything in the portal.
+		html += '<nav class="mn-card mnprcp-nav" aria-label="' + esc( S.contentNav ) + '">';
+		html += navGroup( S.pagesHeading, cfg.pages, 'page', 'pages', S.noPages );
+		html += navGroup( S.listsHeading, cfg.sections, 'list', 'sections', S.noLists );
+		html += '<p class="mn-section-label">' + esc( S.everywhereHeading ) + '</p>';
+		html += '<ul class="mn-menu"><li><button type="button" class="mn-menu-item' + ( 'site' === sel.kind ? ' is-current' : '' ) + '" data-act="select" data-kind="site" data-i="0">' + icon( 'home' ) + '<span>' + esc( cfg.site_details.label || S.siteDetails ) + '</span></button></li></ul>';
+		html += '<button type="button" class="mnprcp-add" data-act="add-open">' + icon( 'plus' ) + esc( S.add ) + '</button>';
 		html += '</nav>';
 
-		html += '<div class="mnprcp-panel">';
-		if ( 'site' === selected ) {
-			html += '<div class="mnprcp-card"><h2>' + esc( S.siteDetails ) + '</h2><p class="description">' + esc( S.siteDetailsHelp ) + '</p></div>';
-			html += fieldsCard( cfg.site_details.fields, S.fields, null );
-		} else if ( cfg.sections[ selected ] ) {
-			html += sectionCard( cfg.sections[ selected ] );
-			html += fieldsCard( cfg.sections[ selected ].fields, S.fields, cfg.sections[ selected ] );
+		// Right: the selected page, list or Business details.
+		html += '<section class="mn-card mn-card-flush mnprcp-panel">';
+		if ( obj ) {
+			html += panelHead( obj );
+			html += '<div class="mnprcp-panel-body">';
+			if ( 'fields' === tab ) {
+				html += fieldsTab( obj );
+			} else if ( 'content' === tab ) {
+				html += contentTab( obj );
+			} else if ( 'web' === tab ) {
+				html += webTab( obj );
+			} else {
+				html += settingsTab( obj );
+			}
+			html += '</div>';
 		}
-		html += '</div></div>';
+		html += '</section></div>';
+		html += addDialog();
 
 		root.innerHTML = html;
 		initSortables();
 	}
 
-	function sectionCard( s ) {
-		var sid = id( s );
-		var saved = data.savedKeys.postTypes.indexOf( s.post_type ) !== -1 && ! s.__isNew;
-		var h = '<div class="mnprcp-card">';
-		h += '<h2>' + esc( S.sectionSettings ) + '</h2>';
-		h += '<div class="mnprcp-row">';
-		h += input( sid, 'label', S.name, s.label, S.nameHelp );
-		h += input( sid, 'singular', S.singular, s.singular, S.singularHelp );
-		h += '</div><div class="mnprcp-row">';
-		h += '<div class="mnprcp-ctl"><label for="' + sid + '-icon">' + esc( S.icon ) + '</label><select id="' + sid + '-icon" data-obj="' + sid + '" data-prop="icon">';
-		data.icons.forEach( function ( ic ) {
-			h += '<option value="' + esc( ic ) + '"' + ( ic === s.icon ? ' selected' : '' ) + '>' + esc( ic ) + '</option>';
+	function navGroup( title, items, kind, sortable, empty ) {
+		var h = '<p class="mn-section-label">' + esc( title ) + '</p>';
+		h += '<ul class="mn-menu" data-sortable="' + sortable + '">';
+		items.forEach( function ( o, i ) {
+			var on = sel.kind === kind && sel.i === i;
+			h += '<li class="mnprcp-nav-li" data-obj="' + id( o ) + '">' +
+				'<span class="mnprcp-nav-handle" title="' + esc( S.dragToReorder ) + '" aria-hidden="true">' + icon( 'grip', 14 ) + '</span>' +
+				'<button type="button" class="mn-menu-item' + ( on ? ' is-current' : '' ) + '" data-act="select" data-kind="' + kind + '" data-i="' + i + '">' +
+				icon( 'page' === kind ? 'page' : 'list' ) + '<span data-label-of="' + id( o ) + '">' + esc( o.label || ( 'page' === kind ? S.newPage : S.newSection ) ) + '</span>' +
+				( false === o.enabled ? '<span class="mn-tag">' + esc( S.off ) + '</span>' : '' ) + '</button></li>';
 		} );
-		h += '</select></div>';
-		h += input( sid, 'key', S.key, s.key, S.keyHelp, 'code' );
-		h += '</div>';
-
-		h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.contentType ) + '</legend>';
-		h += '<label class="mnprcp-inline"><input type="radio" name="' + sid + '-src" value="new" data-obj="' + sid + '" data-prop="source"' + ( 'existing' !== s.source ? ' checked' : '' ) + '> ' + esc( S.newType ) + '</label>';
-		h += '<label class="mnprcp-inline"><input type="radio" name="' + sid + '-src" value="existing" data-obj="' + sid + '" data-prop="source"' + ( 'existing' === s.source ? ' checked' : '' ) + '> ' + esc( S.existingType ) + '</label>';
-		if ( 'existing' === s.source ) {
-			var usedByOthers = cfg.sections.filter( function ( o ) {
-				return o !== s;
-			} ).map( function ( o ) {
-				return o.post_type;
-			} );
-			h += '<div class="mnprcp-ctl"><label for="' + sid + '-pt">' + esc( S.existingPick ) + '</label><select id="' + sid + '-pt" data-obj="' + sid + '" data-prop="post_type">';
-			h += '<option value="">—</option>';
-			data.postTypes.forEach( function ( pt ) {
-				if ( usedByOthers.indexOf( pt.name ) !== -1 ) {
-					return;
-				}
-				h += '<option value="' + esc( pt.name ) + '"' + ( pt.name === s.post_type ? ' selected' : '' ) + '>' + esc( pt.label ) + ' (' + esc( pt.name ) + ')</option>';
-			} );
-			h += '</select></div>';
-		} else {
-			h += input( sid, 'post_type', S.postTypeName, s.post_type, saved ? S.postTypeLocked : S.postTypeHelp, 'code' + ( saved ? ' mnprcp-warn' : '' ) );
+		h += '</ul>';
+		if ( ! items.length ) {
+			h += '<p class="mnprcp-nav-empty">' + esc( empty ) + '</p>';
 		}
-		h += '</fieldset>';
+		return h;
+	}
 
-		var sup = s.supports || { title: true, editor: false, thumbnail: false };
-		h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.builtIn ) + '</legend>';
-		h += check( sid, 'supports.title', S.supTitle, false !== sup.title );
-		h += check( sid, 'supports.editor', S.supEditor, !! sup.editor );
-		h += check( sid, 'supports.thumbnail', S.supThumb, !! sup.thumbnail );
-		h += '</fieldset>';
-
-		if ( 'existing' !== s.source ) {
-			h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.onWebsite ) + '</legend>';
-			h += check( sid, 'public', S.public, false !== s.public );
-			h += check( sid, 'has_archive', S.archive, false !== s.has_archive );
-			h += input( sid, 'slug', S.slug, s.slug, S.slugHelp, 'code' );
-			h += '</fieldset>';
+	function kindLine() {
+		if ( 'page' === sel.kind ) {
+			return S.kindPage;
 		}
-
-		h += '<fieldset class="mnprcp-fs">';
-		h += check( sid, 'auto_display', S.autoDisplay, !! s.auto_display, S.autoDisplayHelp );
-		h += '</fieldset>';
-
-		h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.schema ) + '</legend>';
-		h += '<div class="mnprcp-ctl"><select id="' + sid + '-schema" data-obj="' + sid + '" data-prop="schema" aria-label="' + esc( S.schema ) + '">' +
-			'<option value=""' + ( 'event' !== s.schema ? ' selected' : '' ) + '>' + esc( S.schemaNone ) + '</option>' +
-			'<option value="event"' + ( 'event' === s.schema ? ' selected' : '' ) + '>' + esc( S.schemaEvent ) + '</option></select>' +
-			'<p class="description">' + esc( S.schemaHelp ) + '</p></div>';
-		if ( 'event' === s.schema ) {
-			if ( ! s.schema_map || Array.isArray( s.schema_map ) ) {
-				s.schema_map = {};
-			}
-			var props = [
-				[ 'start_date', S.mapStartDate, [ 'date', 'datetime' ] ],
-				[ 'start_time', S.mapStartTime, [ 'time' ] ],
-				[ 'end_date', S.mapEndDate, [ 'date', 'datetime' ] ],
-				[ 'end_time', S.mapEndTime, [ 'time' ] ],
-				[ 'location', S.mapLocation, [ 'text', 'textarea' ] ],
-				[ 'address', S.mapAddress, [ 'text', 'textarea' ] ],
-				[ 'url', S.mapUrl, [ 'url' ] ],
-				[ 'price', S.mapPrice, [ 'number', 'text' ] ],
-				[ 'sold_out', S.mapSoldOut, [ 'toggle' ] ]
-			];
-			h += '<div class="mnprcp-row">';
-			props.forEach( function ( p ) {
-				h += '<div class="mnprcp-ctl"><label for="' + sid + '-map-' + p[ 0 ] + '">' + esc( p[ 1 ] ) + '</label><select id="' + sid + '-map-' + p[ 0 ] + '" data-obj="' + sid + '" data-prop="schema_map.' + p[ 0 ] + '"><option value="">—</option>';
-				( s.fields || [] ).forEach( function ( f ) {
-					if ( p[ 2 ].indexOf( f.type ) !== -1 ) {
-						h += '<option value="' + esc( f.name ) + '"' + ( s.schema_map[ p[ 0 ] ] === f.name ? ' selected' : '' ) + '>' + esc( f.label || f.name ) + '</option>';
-					}
-				} );
-				h += '</select></div>';
-			} );
-			h += '</div>';
+		if ( 'list' === sel.kind ) {
+			return S.kindList;
 		}
-		h += '</fieldset>';
+		return S.kindSite;
+	}
 
-		h += sectionPanel( s, sid );
-
-		h += '<fieldset class="mnprcp-fs">';
-		h += check( sid, 'enabled', S.enabled, false !== s.enabled, S.enabledHelp );
-		h += check( sid, 'own_only', S.ownOnly, !! s.own_only );
-		h += '</fieldset>';
-
-		if ( confirmingRemove ) {
-			h += '<div class="mnprcp-confirm-box" role="alert"><p>' + esc( S.confirmDelete ) + '</p>' +
-				'<button type="button" class="button mnprcp-danger" data-act="remove-section-yes">' + esc( S.yesRemove ) + '</button> ' +
-				'<button type="button" class="button" data-act="remove-section-no">' + esc( S.cancel ) + '</button></div>';
-		} else {
-			h += '<p><button type="button" class="button-link mnprcp-link-danger" data-act="remove-section">' + esc( S.deleteSection ) + '</button></p>';
-		}
+	function panelHead( obj ) {
+		var fields = 'site' === sel.kind ? cfg.site_details.fields : ( obj.fields || [] );
+		var name = obj.label || ( 'page' === sel.kind ? S.newPage : S.newSection );
+		var ic = 'page' === sel.kind ? 'page' : ( 'list' === sel.kind ? 'list' : 'home' );
+		var h = '<div class="mnprcp-panel-head"><div class="mnprcp-panel-title">';
+		h += '<span class="mnprcp-panel-icon">' + icon( ic, 20 ) + '</span>';
+		h += '<div><h2 data-label-of="' + id( obj ) + '">' + esc( name ) + '</h2><p>' + esc( kindLine() ) + '</p></div></div>';
+		/* translators-free: count is formatted in JS from two strings. */
+		h += '<span class="mnprcp-panel-count">' + esc( ( 1 === fields.length ? S.oneField : S.nFields ).replace( '%d', fields.length ) ) + '</span></div>';
+		h += '<div class="mn-tabs" role="tablist">';
+		[ [ 'fields', S.tabFields ], [ 'content', S.tabContent ], [ 'web', S.tabWeb ], [ 'settings', S.tabSettings ] ].forEach( function ( t ) {
+			h += '<button type="button" role="tab" class="mn-tab' + ( tab === t[ 0 ] ? ' is-current' : '' ) + '" aria-selected="' + ( tab === t[ 0 ] ) + '" data-act="tab" data-tab="' + t[ 0 ] + '">' + esc( t[ 1 ] ) + '</button>';
+		} );
 		h += '</div>';
 		return h;
 	}
 
-	function fieldsCard( list, title, section ) {
-		return '<div class="mnprcp-card"><h2>' + esc( title ) + '</h2>' + fieldList( list, 1, section ) + '</div>';
+	/* ---------------- Fields tab ---------------- */
+
+	function fieldsTab( obj ) {
+		var list = 'site' === sel.kind ? cfg.site_details.fields : obj.fields;
+		var h = fieldList( list, 1, 'list' === sel.kind ? obj : null );
+		// Only while there is something to save: a new or unsaved item, or unsaved changes.
+		var saved = 'page' === sel.kind ? data.savedKeys.pages.indexOf( obj.key ) !== -1 : ( 'list' === sel.kind ? data.savedKeys.postTypes.indexOf( obj.post_type ) !== -1 : true );
+		if ( list.length && ( ! saved || obj.__isNew || isDirty ) ) {
+			h += '<p class="mn-notice mnprcp-next">' + esc( 'list' === sel.kind ? S.nextList : S.nextPage ) + ' <button type="button" class="button-link" data-act="tab" data-tab="content">' + esc( S.tabContent ) + '</button></p>';
+		}
+		return h;
 	}
 
 	function fieldList( list, depth, section ) {
 		var lid = id( list );
 		var h = '<div class="mnprcp-flist" data-list="' + lid + '" data-depth="' + depth + '">';
 		if ( ! list.length ) {
-			h += '<p class="mnprcp-empty">' + esc( S.noFields ) + '</p>';
+			h += '<p class="mnprcp-empty">' + esc( 1 === depth ? S.noFieldsYet : S.noFields ) + '</p>';
 		}
 		list.forEach( function ( f ) {
-			h += fieldCard( f, list, depth, section );
+			h += fieldRow( f, list, depth, section );
 		} );
 		h += '</div>';
-		h += '<button type="button" class="button mnprcp-add-field" data-act="add-field" data-list="' + lid + '"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span> ' + esc( S.addField ) + '</button>';
+		h += '<button type="button" class="mn-btn mnprcp-add-field" data-act="add-field" data-list="' + lid + '">' + icon( 'plus' ) + esc( S.addField ) + '</button>';
 		return h;
 	}
 
-	function fieldCard( f, list, depth, section ) {
+	function fieldRow( f, list, depth, section ) {
 		var fid = id( f );
 		var t = types[ f.type ] || types.text;
 		var open = !! f.__open;
-		var h = '<div class="mnprcp-fcard' + ( open ? ' is-open' : '' ) + '" data-obj="' + fid + '">';
+		var h = '<div class="mnprcp-frow' + ( open ? ' is-open' : '' ) + '" data-obj="' + fid + '">';
 		h += '<div class="mnprcp-fhead">';
-		h += '<span class="mnprcp-handle dashicons dashicons-menu" title="' + esc( S.dragToReorder ) + '" aria-hidden="true"></span>';
+		h += '<span class="mnprcp-handle" title="' + esc( S.dragToReorder ) + '" aria-hidden="true">' + icon( 'grip' ) + '</span>';
 		h += '<button type="button" class="mnprcp-ftitle" data-act="toggle" data-obj="' + fid + '" aria-expanded="' + open + '">' +
-			'<strong data-label-of="' + fid + '">' + esc( f.label || S.newField ) + '</strong>' +
-			( f.required ? '<span class="mnprcp-req">*</span>' : '' ) +
-			' <code data-name-of="' + fid + '">' + esc( f.name || '' ) + '</code>' +
-			' <span class="mnprcp-type">' + esc( t.label ) + '</span></button>';
-		h += '<span class="mnprcp-factions">' +
-			'<button type="button" class="button-link" data-act="duplicate" data-obj="' + fid + '" data-list="' + id( list ) + '">' + esc( S.duplicate ) + '</button>' +
-			'<button type="button" class="button-link mnprcp-link-danger" data-act="remove-field" data-obj="' + fid + '" data-list="' + id( list ) + '">' + esc( S.remove ) + '</button>' +
-			'</span></div>';
+			'<span class="mn-row-title" data-label-of="' + fid + '">' + esc( f.label || S.newField ) + '</span>' +
+			( f.required ? '<span class="mnprcp-req" title="' + esc( S.required ) + '">*</span>' : '' ) +
+			'<span class="mn-tag">' + esc( t.label ) + '</span>' +
+			'<code class="mn-code" data-name-of="' + fid + '">' + esc( f.name || '' ) + '</code></button>';
+		if ( 1 === depth ) {
+			h += '<button type="button" class="mn-btn mn-btn-outline mn-btn-sm mnprcp-copy-sc" data-mnprcp-copy="' + esc( shortcodeFor( f, owner() ) ) + '" data-copy-of="' + fid + '" data-done="' + esc( S.copied ) + '">' + icon( 'copy', 14 ) + '<span data-copy-label>' + esc( S.copyShortcode ) + '</span></button>';
+		}
+		h += '<details class="mnprcp-more"><summary class="mn-icon-btn" aria-label="' + esc( S.moreFor.replace( '%s', f.label || S.newField ) ) + '">' + icon( 'dots', 18 ) + '</summary>' +
+			'<div class="mn-popover"><button type="button" class="mn-popover-item" data-act="toggle" data-obj="' + fid + '">' + esc( open ? S.close : S.edit ) + '</button>' +
+			'<button type="button" class="mn-popover-item" data-act="duplicate" data-obj="' + fid + '" data-list="' + id( list ) + '">' + esc( S.duplicate ) + '</button>' +
+			'<button type="button" class="mn-popover-item is-danger" data-act="remove-field" data-obj="' + fid + '" data-list="' + id( list ) + '">' + esc( S.remove ) + '</button></div></details>';
+		h += '</div>';
 
 		if ( open ) {
 			h += '<div class="mnprcp-fbody">';
@@ -310,17 +377,12 @@
 				h += check( fid, 'show_list', S.showList, showInLists( f ), S.showListHelp );
 				h += '</fieldset>';
 			}
-			if ( 1 === depth ) {
-				h += usePanel( f, fid, section );
-			} else {
-				h += '<p class="description mnprcp-use-sub">' + esc( S.useSubField ) + '</p>';
-			}
 
 			if ( 'group' === f.type || 'repeater' === f.type ) {
 				f.sub_fields = f.sub_fields || [];
 				h += '<div class="mnprcp-sub"><h3>' + esc( S.subFields ) + '</h3>' + fieldList( f.sub_fields, depth + 1, null ) + '</div>';
 			}
-			h += '<p><button type="button" class="button-link" data-act="toggle" data-obj="' + fid + '">' + esc( S.close ) + '</button></p>';
+			h += '<p class="mnprcp-fbody-foot"><button type="button" class="mn-btn mn-btn-ghost mn-btn-sm" data-act="toggle" data-obj="' + fid + '">' + esc( S.done ) + '</button></p>';
 			h += '</div>';
 		}
 		h += '</div>';
@@ -334,33 +396,40 @@
 		return ( data.longTypes || [] ).indexOf( f.type ) === -1;
 	}
 
-	/* ---------------- "Use on your site" panels ---------------- */
+	/* ---------------- Content tab ---------------- */
 
-	var openPanels = {};
+	function contentTab( obj ) {
+		var url;
+		if ( 'page' === sel.kind ) {
+			url = data.portalUrl + obj.key + '/';
+		} else if ( 'list' === sel.kind ) {
+			url = data.portalUrl + obj.key + '/';
+		} else {
+			url = data.portalUrl + 'site-details/';
+		}
+		var saved = 'page' === sel.kind ? data.savedKeys.pages.indexOf( obj.key ) !== -1 : ( 'list' === sel.kind ? data.savedKeys.postTypes.indexOf( obj.post_type ) !== -1 : true );
+		var h = '<div class="mnprcp-content-tab">';
+		if ( ! saved || obj.__isNew ) {
+			h += '<p class="mn-notice mn-notice-warning">' + esc( S.contentSaveFirst ) + '</p>';
+		} else if ( 'list' === sel.kind ) {
+			h += '<p>' + esc( S.contentList ) + '</p>';
+			h += '<p><a class="mn-btn mn-btn-primary" href="' + esc( url ) + '" target="_blank" rel="noopener">' + esc( S.openList.replace( '%s', obj.label ) ) + icon( 'external', 14 ) + '</a></p>';
+		} else {
+			h += '<p>' + esc( S.contentPage ) + '</p>';
+			h += '<p>' + ( data.contentEditing ? '<a class="mn-btn mn-btn-primary" href="' + esc( data.contentUrl + ( 'page' === sel.kind ? 'page:' + obj.key : 'site' ) ) + '">' + esc( S.fillIn ) + '</a> ' : '' ) +
+				'<a class="mn-btn ' + ( data.contentEditing ? 'mn-btn-ghost' : 'mn-btn-primary' ) + '" href="' + esc( url ) + '" target="_blank" rel="noopener">' + esc( S.openInPortal ) + icon( 'external', 14 ) + '</a></p>';
+		}
+		h += '</div>';
+		return h;
+	}
 
-	// A snippet row: label, code (kept in step with the item's name or key) and a Copy button.
-	function snip( oid, label, tpl, obj, note ) {
+	/* ---------------- On your website tab ---------------- */
+
+	function snipRow( label, code, note ) {
 		return '<div class="mnprcp-snip"><span class="mnprcp-snip-label">' + esc( label ) + '</span>' +
-			'<span class="mnprcp-snip-code"><code data-snip="' + oid + '" data-tpl="' + esc( tpl ) + '">' + esc( fill( tpl, obj ) ) + '</code>' +
-			'<button type="button" class="button button-small mnprcp-copy" data-mnprcp-copy data-done="' + esc( S.copied ) + '">' + esc( S.copy ) + '</button></span>' +
+			'<span class="mnprcp-snip-code"><code>' + esc( code ) + '</code>' +
+			'<button type="button" class="mn-btn mn-btn-outline mn-btn-sm" data-mnprcp-copy="' + esc( code ) + '" data-done="' + esc( S.copied ) + '"><span data-copy-label>' + esc( S.copy ) + '</span></button></span>' +
 			( note ? '<span class="mnprcp-snip-note">' + esc( note ) + '</span>' : '' ) + '</div>';
-	}
-
-	function fill( tpl, obj ) {
-		return tpl.replace( /\{name\}/g, obj.name || 'field_name' ).replace( /\{key\}/g, obj.key || 'section' );
-	}
-
-	function refreshSnips( oid ) {
-		var obj = reg[ oid ];
-		root.querySelectorAll( '[data-snip="' + oid + '"]' ).forEach( function ( el ) {
-			el.textContent = fill( el.getAttribute( 'data-tpl' ), obj );
-		} );
-	}
-
-	function panel( oid, inner ) {
-		return '<details class="mnprcp-use" data-panel="' + oid + '"' + ( openPanels[ oid ] ? ' open' : '' ) + '>' +
-			'<summary>' + esc( S.useTitle ) + '</summary><div class="mnprcp-use-body">' + inner +
-			'<p class="mnprcp-use-more"><a href="' + esc( data.displayUrl ) + '">' + esc( S.useMore ) + '</a></p></div></details>';
 	}
 
 	function builderNote( f ) {
@@ -379,43 +448,216 @@
 		return '';
 	}
 
-	function usePanel( f, fid, section ) {
-		var h;
-		if ( section ) {
-			h = snip( fid, S.useShortcode, '[mnprcp_field name="{name}"]', f, S.useShortcodeNote );
-			h += snip( fid, S.useBuilder, '{name}', f, builderNote( f ) || S.useBuilderNote );
-			h += snip( fid, S.usePhp, "<?php mnprcp_the_field( '{name}' ); ?>", f, S.usePhpNote );
-			h += '<p class="description">' + esc( S.useFieldBlock ) + '</p>';
-		} else {
-			h = snip( fid, S.useShortcode, '[mnprcp_site name="{name}"]', f, S.useSiteShortcodeNote );
-			h += snip( fid, S.useBuilder, 'mnprcp_site_{name}', f, S.useSiteOption );
-			h += snip( fid, S.usePhp, "<?php mnprcp_the_site_detail( '{name}' ); ?>", f, '' );
+	function webTab( obj ) {
+		var h = '';
+		var list = 'site' === sel.kind ? cfg.site_details.fields : obj.fields;
+		if ( 'list' === sel.kind ) {
+			var hasDate = ( obj.fields || [] ).some( function ( f ) {
+				return [ 'date', 'datetime' ].indexOf( f.type ) !== -1;
+			} );
+			var k = obj.key || 'section';
+			h += '<h3 class="mnprcp-h3">' + esc( S.webLists ) + '</h3>';
+			h += snipRow( S.useList, '[mnprcp_list section="' + k + '"]', S.useListNote );
+			if ( hasDate ) {
+				h += snipRow( S.useUpcoming, '[mnprcp_list section="' + k + '" show="upcoming"]', S.useUpcomingNote );
+			}
+			// The example uses this list's own field names (up to two), so it can be copied as it is.
+			var exNames = ( obj.fields || [] ).map( function ( f ) {
+				return f.name;
+			} ).filter( Boolean ).slice( 0, 2 );
+			h += snipRow( S.useCards, '[mnprcp_list section="' + k + '" layout="cards" limit="6"]', S.useListOptions.replace( '%s', exNames.length ? exNames.join( ',' ) : 'field_name' ) );
+			h += '<p class="description">' + esc( S.useListBlock ) + '</p>';
+			if ( 'existing' !== obj.source && false !== obj.public && false !== obj.has_archive && obj.slug ) {
+				h += '<p class="description">' + esc( S.useArchive ) + ' <code>' + esc( data.homeUrl + obj.slug + '/' ) + '</code></p>';
+			}
 		}
-		return panel( fid, h );
-	}
-
-	function sectionPanel( s, sid ) {
-		var hasDate = ( s.fields || [] ).some( function ( f ) {
-			return [ 'date', 'datetime' ].indexOf( f.type ) !== -1;
+		h += '<h3 class="mnprcp-h3">' + esc( S.webFields ) + '</h3>';
+		if ( ! list.length ) {
+			h += '<p class="mnprcp-empty">' + esc( S.noFieldsYet ) + '</p>';
+		}
+		list.forEach( function ( f ) {
+			var name = f.name || 'field_name';
+			h += '<div class="mnprcp-webfield"><p class="mnprcp-webfield-name"><strong>' + esc( f.label || S.newField ) + '</strong> <span class="mn-tag">' + esc( ( types[ f.type ] || types.text ).label ) + '</span></p>';
+			if ( 'page' === sel.kind ) {
+				h += snipRow( S.useShortcode, '[mnprcp_page page="' + ( obj.key || 'page' ) + '" name="' + name + '"]', S.usePageShortcodeNote );
+				h += snipRow( S.useBuilder, data.pagePrefix + ( obj.key || 'page' ) + '__' + name, builderNote( f ) || S.usePageOption );
+				h += snipRow( S.usePhp, "<?php mnprcp_the_page_field( '" + ( obj.key || 'page' ) + "', '" + name + "' ); ?>", '' );
+			} else if ( 'site' === sel.kind ) {
+				h += snipRow( S.useShortcode, '[mnprcp_site name="' + name + '"]', S.useSiteShortcodeNote );
+				h += snipRow( S.useBuilder, 'mnprcp_site_' + name, builderNote( f ) || S.useSiteOption );
+				h += snipRow( S.usePhp, "<?php mnprcp_the_site_detail( '" + name + "' ); ?>", '' );
+			} else {
+				h += snipRow( S.useShortcode, '[mnprcp_field name="' + name + '"]', S.useShortcodeNote );
+				h += snipRow( S.useBuilder, name, builderNote( f ) || S.useBuilderNote );
+				h += snipRow( S.usePhp, "<?php mnprcp_the_field( '" + name + "' ); ?>", S.usePhpNote );
+			}
+			h += '</div>';
 		} );
-		var h = snip( sid, S.useList, '[mnprcp_list section="{key}"]', s, S.useListNote );
-		if ( hasDate ) {
-			h += snip( sid, S.useUpcoming, '[mnprcp_list section="{key}" show="upcoming"]', s, S.useUpcomingNote );
+		if ( 'site' === sel.kind ) {
+			var emails = list.filter( function ( f ) {
+				return 'email' === f.type && f.name;
+			} );
+			if ( emails.length ) {
+				h += '<h3 class="mnprcp-h3 mnprcp-web-emails">' + esc( S.webEmails ) + '</h3>';
+				h += '<p class="description">' + esc( S.webEmailsHelp ) + '</p>';
+				emails.forEach( function ( f ) {
+					h += '<div class="mnprcp-webfield"><p class="mnprcp-webfield-name"><strong>' + esc( f.label || f.name ) + '</strong></p>';
+					h += snipRow( S.webRecipient, 'portal-' + f.name + '@' + data.mailDomain, '' );
+					h += '</div>';
+				} );
+			}
 		}
-		h += snip( sid, S.useCards, '[mnprcp_list section="{key}" layout="cards" limit="6"]', s, S.useListOptions );
-		h += '<p class="description">' + esc( S.useListBlock ) + '</p>';
-		if ( 'existing' !== s.source && false !== s.public && false !== s.has_archive && s.slug ) {
-			h += '<p class="description">' + esc( S.useArchive ) + ' <code>' + esc( data.homeUrl + s.slug + '/' ) + '</code></p>';
-		}
-		return panel( sid, h );
+		h += '<p class="description mnprcp-web-more">' + esc( S.webMore ) + ' <a href="' + esc( data.toolsUrl ) + '">' + esc( S.webMoreLink ) + '</a></p>';
+		return h;
 	}
 
-	root.addEventListener( 'toggle', function ( e ) {
-		var d = e.target;
-		if ( d.matches && d.matches( 'details[data-panel]' ) ) {
-			openPanels[ d.getAttribute( 'data-panel' ) ] = d.open;
+	/* ---------------- Settings tab ---------------- */
+
+	function iconSelect( oid, value ) {
+		var h = '<div class="mnprcp-ctl"><label for="' + oid + '-icon">' + esc( S.icon ) + '</label><select id="' + oid + '-icon" data-obj="' + oid + '" data-prop="icon">';
+		data.icons.forEach( function ( ic ) {
+			h += '<option value="' + esc( ic ) + '"' + ( ic === value ? ' selected' : '' ) + '>' + esc( S.iconNames[ ic ] || ic ) + '</option>';
+		} );
+		return h + '</select></div>';
+	}
+
+	function removeBlock( act, label, confirmText ) {
+		if ( confirmingRemove ) {
+			return '<div class="mn-notice mn-notice-error mnprcp-confirm-box" role="alert"><div><p>' + esc( confirmText ) + '</p>' +
+				'<button type="button" class="mn-btn mn-btn-sm mnprcp-danger" data-act="' + act + '-yes">' + esc( S.yesRemove ) + '</button> ' +
+				'<button type="button" class="mn-btn mn-btn-ghost mn-btn-sm" data-act="remove-no">' + esc( S.cancel ) + '</button></div></div>';
 		}
-	}, true );
+		return '<p class="mnprcp-remove"><button type="button" class="mn-btn mn-btn-danger mn-btn-sm" data-act="' + act + '">' + esc( label ) + '</button></p>';
+	}
+
+	function settingsTab( obj ) {
+		var oid = id( obj );
+		var h = '';
+		if ( 'site' === sel.kind ) {
+			h += input( oid, 'label', S.siteName, obj.label, S.siteNameHelp );
+			h += '<p class="description">' + esc( S.siteDetailsHelp ) + '</p>';
+			return h;
+		}
+		if ( 'page' === sel.kind ) {
+			h += '<div class="mnprcp-row">' + input( oid, 'label', S.pageName, obj.label, S.pageNameHelp ) + iconSelect( oid, obj.icon || 'file' ) + '</div>';
+			h += check( oid, 'enabled', S.pageEnabled, false !== obj.enabled, S.pageEnabledHelp );
+			h += '<details class="mnprcp-adv"><summary>' + esc( S.advanced ) + '</summary><div class="mnprcp-adv-body">';
+			h += input( oid, 'key', S.key, obj.key, S.pageKeyHelp, 'code' );
+			h += '</div></details>';
+			h += removeBlock( 'remove-page', S.removePage, S.confirmDeletePage );
+			return h;
+		}
+
+		var s = obj;
+		var saved = data.savedKeys.postTypes.indexOf( s.post_type ) !== -1 && ! s.__isNew;
+		h += '<div class="mnprcp-row">' + input( oid, 'label', S.name, s.label, S.nameHelp ) + input( oid, 'singular', S.singular, s.singular, S.singularHelp ) + '</div>';
+		h += '<div class="mnprcp-row">' + iconSelect( oid, s.icon ) + '<div></div></div>';
+
+		var sup = s.supports || { title: true, editor: false, thumbnail: false };
+		h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.builtIn ) + '</legend>';
+		h += check( oid, 'supports.title', S.supTitle, false !== sup.title );
+		h += check( oid, 'supports.editor', S.supEditor, !! sup.editor );
+		h += check( oid, 'supports.thumbnail', S.supThumb, !! sup.thumbnail );
+		h += '</fieldset>';
+
+		h += '<fieldset class="mnprcp-fs">';
+		h += check( oid, 'enabled', S.enabled, false !== s.enabled, S.enabledHelp );
+		h += check( oid, 'own_only', S.ownOnly, !! s.own_only );
+		h += '</fieldset>';
+
+		h += '<details class="mnprcp-adv"' + ( s.__isNew ? '' : '' ) + '><summary>' + esc( S.advanced ) + '</summary><div class="mnprcp-adv-body">';
+		h += input( oid, 'key', S.key, s.key, S.keyHelp, 'code' );
+		h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.contentType ) + '</legend>';
+		h += '<label class="mnprcp-inline"><input type="radio" name="' + oid + '-src" value="new" data-obj="' + oid + '" data-prop="source"' + ( 'existing' !== s.source ? ' checked' : '' ) + '> ' + esc( S.newType ) + '</label>';
+		h += '<label class="mnprcp-inline"><input type="radio" name="' + oid + '-src" value="existing" data-obj="' + oid + '" data-prop="source"' + ( 'existing' === s.source ? ' checked' : '' ) + '> ' + esc( S.existingType ) + '</label>';
+		if ( 'existing' === s.source ) {
+			var usedByOthers = cfg.sections.filter( function ( o ) {
+				return o !== s;
+			} ).map( function ( o ) {
+				return o.post_type;
+			} );
+			h += '<div class="mnprcp-ctl"><label for="' + oid + '-pt">' + esc( S.existingPick ) + '</label><select id="' + oid + '-pt" data-obj="' + oid + '" data-prop="post_type">';
+			h += '<option value="">—</option>';
+			data.postTypes.forEach( function ( pt ) {
+				if ( usedByOthers.indexOf( pt.name ) !== -1 ) {
+					return;
+				}
+				h += '<option value="' + esc( pt.name ) + '"' + ( pt.name === s.post_type ? ' selected' : '' ) + '>' + esc( pt.label ) + ' (' + esc( pt.name ) + ')</option>';
+			} );
+			h += '</select></div>';
+		} else {
+			h += input( oid, 'post_type', S.postTypeName, s.post_type, saved ? S.postTypeLocked : S.postTypeHelp, 'code' + ( saved ? ' mnprcp-warn' : '' ) );
+		}
+		h += '</fieldset>';
+
+		if ( 'existing' !== s.source ) {
+			h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.onWebsite ) + '</legend>';
+			h += check( oid, 'public', S.public, false !== s.public );
+			h += check( oid, 'has_archive', S.archive, false !== s.has_archive );
+			h += input( oid, 'slug', S.slug, s.slug, S.slugHelp, 'code' );
+			h += '</fieldset>';
+		}
+		h += '<fieldset class="mnprcp-fs">';
+		h += check( oid, 'auto_display', S.autoDisplay, !! s.auto_display, S.autoDisplayHelp );
+		h += '</fieldset>';
+
+		h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.schema ) + '</legend>';
+		h += '<div class="mnprcp-ctl"><select id="' + oid + '-schema" data-obj="' + oid + '" data-prop="schema" aria-label="' + esc( S.schema ) + '">' +
+			'<option value=""' + ( 'event' !== s.schema ? ' selected' : '' ) + '>' + esc( S.schemaNone ) + '</option>' +
+			'<option value="event"' + ( 'event' === s.schema ? ' selected' : '' ) + '>' + esc( S.schemaEvent ) + '</option></select>' +
+			'<p class="description">' + esc( S.schemaHelp ) + '</p></div>';
+		if ( 'event' === s.schema ) {
+			if ( ! s.schema_map || Array.isArray( s.schema_map ) ) {
+				s.schema_map = {};
+			}
+			var props = [
+				[ 'start_date', S.mapStartDate, [ 'date', 'datetime' ] ],
+				[ 'start_time', S.mapStartTime, [ 'time' ] ],
+				[ 'end_date', S.mapEndDate, [ 'date', 'datetime' ] ],
+				[ 'end_time', S.mapEndTime, [ 'time' ] ],
+				[ 'location', S.mapLocation, [ 'text', 'textarea' ] ],
+				[ 'address', S.mapAddress, [ 'text', 'textarea' ] ],
+				[ 'url', S.mapUrl, [ 'url' ] ],
+				[ 'price', S.mapPrice, [ 'number', 'text' ] ],
+				[ 'sold_out', S.mapSoldOut, [ 'toggle' ] ]
+			];
+			h += '<div class="mnprcp-row">';
+			props.forEach( function ( p ) {
+				h += '<div class="mnprcp-ctl"><label for="' + oid + '-map-' + p[ 0 ] + '">' + esc( p[ 1 ] ) + '</label><select id="' + oid + '-map-' + p[ 0 ] + '" data-obj="' + oid + '" data-prop="schema_map.' + p[ 0 ] + '"><option value="">—</option>';
+				( s.fields || [] ).forEach( function ( f ) {
+					if ( p[ 2 ].indexOf( f.type ) !== -1 ) {
+						h += '<option value="' + esc( f.name ) + '"' + ( s.schema_map[ p[ 0 ] ] === f.name ? ' selected' : '' ) + '>' + esc( f.label || f.name ) + '</option>';
+					}
+				} );
+				h += '</select></div>';
+			} );
+			h += '</div>';
+		}
+		h += '</fieldset></div></details>';
+		h += removeBlock( 'remove-section', S.deleteSection, S.confirmDelete );
+		return h;
+	}
+
+	/* ---------------- Add dialog ---------------- */
+
+	function addDialog() {
+		var h = '<dialog class="mn-dialog mnprcp-add-dialog" id="mnprcp-add-dialog" aria-labelledby="mnprcp-add-title">';
+		h += '<div class="mnprcp-dialog-head"><div><h2 id="mnprcp-add-title">' + esc( S.addTitle ) + '</h2><p>' + esc( S.addIntro ) + '</p></div>' +
+			'<button type="button" class="mn-icon-btn" data-act="add-close" aria-label="' + esc( S.close ) + '">' + icon( 'close', 18 ) + '</button></div>';
+		h += '<div class="mnprcp-choices" role="radiogroup" aria-label="' + esc( S.addTitle ) + '">';
+		h += '<button type="button" role="radio" aria-checked="' + ( 'page' === addKind ) + '" class="mnprcp-choice' + ( 'page' === addKind ? ' is-on' : '' ) + '" data-act="add-kind" data-kind="page"><span class="mnprcp-choice-icon">' + icon( 'page', 20 ) + '</span><strong>' + esc( S.aPage ) + '</strong><span>' + esc( S.aPageDesc ) + '</span></button>';
+		h += '<button type="button" role="radio" aria-checked="' + ( 'list' === addKind ) + '" class="mnprcp-choice' + ( 'list' === addKind ? ' is-on' : '' ) + '" data-act="add-kind" data-kind="list"><span class="mnprcp-choice-icon">' + icon( 'list', 20 ) + '</span><strong>' + esc( S.aList ) + '</strong><span>' + esc( S.aListDesc ) + '</span></button>';
+		h += '</div>';
+		h += '<div class="mnprcp-ctl"><label for="mnprcp-add-name">' + esc( 'page' === addKind ? S.pageName : S.name ) + '</label>' +
+			'<input type="text" id="mnprcp-add-name" class="mn-input" placeholder="' + esc( 'page' === addKind ? S.pagePlaceholder : S.listPlaceholder ) + '">' +
+			'<p class="description">' + esc( S.addNameHelp ) + '</p></div>';
+		h += '<div class="mnprcp-dialog-foot">';
+		h += data.presetsUrl ? '<a href="' + esc( data.presetsUrl ) + '" data-act="add-preset">' + esc( S.presetInstead ) + '</a>' : '<span></span>';
+		h += '<div><button type="button" class="mn-btn mn-btn-ghost" data-act="add-close">' + esc( S.cancel ) + '</button> ' +
+			'<button type="button" class="mn-btn mn-btn-primary" data-act="add-confirm">' + esc( 'page' === addKind ? S.addPage : S.addList ) + '</button></div></div>';
+		h += '</dialog>';
+		return h;
+	}
 
 	function settingsFor( f, fid ) {
 		var t = types[ f.type ];
@@ -489,28 +731,40 @@
 	/* ---------------- Sorting ---------------- */
 
 	function initSortables() {
-		$( root ).find( '[data-sortable="sections"]' ).sortable( {
-			handle: '.mnprcp-handle',
-			axis: 'y',
-			update: function () {
-				var current = 'site' === selected ? null : cfg.sections[ selected ];
-				var order = $( this ).children( 'li' ).map( function () {
-					return reg[ this.getAttribute( 'data-obj' ) ];
-				} ).get();
-				cfg.sections = order;
-				selected = current ? cfg.sections.indexOf( current ) : 'site';
-				dirty();
-				render();
-			}
+		$( root ).find( '[data-sortable]' ).each( function () {
+			var which = this.getAttribute( 'data-sortable' );
+			$( this ).sortable( {
+				handle: '.mnprcp-nav-handle',
+				axis: 'y',
+				update: function () {
+					var keep = current();
+					var order = $( this ).children( 'li' ).map( function () {
+						return reg[ this.getAttribute( 'data-obj' ) ];
+					} ).get();
+					if ( 'pages' === which ) {
+						cfg.pages = order;
+						if ( 'page' === sel.kind ) {
+							sel.i = cfg.pages.indexOf( keep );
+						}
+					} else {
+						cfg.sections = order;
+						if ( 'list' === sel.kind ) {
+							sel.i = cfg.sections.indexOf( keep );
+						}
+					}
+					dirty();
+					render();
+				}
+			} );
 		} );
 		$( root ).find( '.mnprcp-flist' ).each( function () {
 			var list = reg[ this.getAttribute( 'data-list' ) ];
 			$( this ).sortable( {
 				handle: '> .mnprcp-fhead > .mnprcp-handle',
-				items: '> .mnprcp-fcard',
+				items: '> .mnprcp-frow',
 				axis: 'y',
 				update: function () {
-					var order = $( this ).children( '.mnprcp-fcard' ).map( function () {
+					var order = $( this ).children( '.mnprcp-frow' ).map( function () {
 						return reg[ this.getAttribute( 'data-obj' ) ];
 					} ).get();
 					list.length = 0;
@@ -531,18 +785,19 @@
 		return f;
 	}
 
-	function newSection() {
+	function newSection( label ) {
+		var key = uniqueKey( slug( label, 32 ) || 'list' );
 		var s = {
-			label: '',
-			singular: '',
-			key: '',
+			label: label || '',
+			singular: label || '',
+			key: key,
 			icon: 'list',
 			source: 'new',
-			post_type: '',
+			post_type: ( 'mnprcp_' + key ).slice( 0, 20 ).replace( /_+$/, '' ),
 			supports: { title: true, editor: false, thumbnail: false },
 			'public': true,
 			has_archive: true,
-			slug: '',
+			slug: key.replace( /_/g, '-' ),
 			enabled: true,
 			own_only: false,
 			auto_display: true,
@@ -551,9 +806,18 @@
 			fields: []
 		};
 		Object.defineProperty( s, '__isNew', { value: true, writable: true } );
+		Object.defineProperty( s, '__autoSlug', { value: true, writable: true, configurable: true } );
 		cfg.sections.push( s );
-		selected = cfg.sections.length - 1;
+		sel = { kind: 'list', i: cfg.sections.length - 1 };
 		return s;
+	}
+
+	function newPage( label ) {
+		var p = { label: label || '', key: uniqueKey( pageKey( label ) || 'page' ), icon: 'file', enabled: true, fields: [] };
+		Object.defineProperty( p, '__isNew', { value: true, writable: true } );
+		cfg.pages.push( p );
+		sel = { kind: 'page', i: cfg.pages.length - 1 };
+		return p;
 	}
 
 	function applyTypeDefaults( f, type ) {
@@ -608,6 +872,7 @@
 		var obj = reg[ oid ];
 		var kind = el.getAttribute( 'data-kind' );
 		var isSection = cfg.sections.indexOf( obj ) !== -1;
+		var isPage = cfg.pages.indexOf( obj ) !== -1;
 
 		// Text boxes update on every keystroke; selects, radios and ticks on change.
 		if ( 'input' === e.type && ( 'SELECT' === el.tagName || 'checkbox' === el.type || 'radio' === el.type ) ) {
@@ -659,23 +924,23 @@
 
 		obj[ prop ] = value;
 
-		// New items: fill in names from the label until the person edits them.
+		// New items: fill in keys and names from the label until the person edits them.
 		if ( 'label' === prop && obj.__isNew ) {
-			if ( isSection ) {
+			if ( isSection || isPage ) {
 				if ( ! obj.__keyEdited ) {
-					obj.key = slug( value, 32 );
+					obj.key = uniqueKey( ( isPage ? pageKey( value ) : slug( value, 32 ) ) || ( isPage ? 'page' : 'list' ), obj );
 					setVal( oid, 'key', obj.key );
 				}
-				if ( 'new' === obj.source && ! obj.__post_typeEdited ) {
+				if ( isSection && 'new' === obj.source && ! obj.__post_typeEdited ) {
 					obj.post_type = ( 'mnprcp_' + obj.key ).slice( 0, 20 ).replace( /_+$/, '' );
 					setVal( oid, 'post_type', obj.post_type );
 				}
-				if ( ! obj.slug || obj.__autoSlug ) {
+				if ( isSection && ( ! obj.slug || obj.__autoSlug ) ) {
 					obj.slug = obj.key.replace( /_/g, '-' );
 					Object.defineProperty( obj, '__autoSlug', { value: true, writable: true, configurable: true } );
 					setVal( oid, 'slug', obj.slug );
 				}
-			} else if ( ! obj.__nameEdited ) {
+			} else if ( obj !== cfg.site_details && ! obj.__nameEdited ) {
 				obj.name = unique( slug( value, 64 ), listContaining( obj ) || [], obj );
 				setVal( oid, 'name', obj.name );
 			}
@@ -684,27 +949,29 @@
 			Object.defineProperty( obj, '__autoSlug', { value: false, writable: true, configurable: true } );
 		}
 
-		// Keep headers in step without redrawing (so typing isn't interrupted).
+		// Keep names on screen in step without redrawing (so typing isn't interrupted).
 		if ( 'label' === prop ) {
-			var lab = root.querySelector( '[data-label-of="' + oid + '"]' );
-			if ( lab ) {
-				lab.textContent = value || S.newField;
-			}
-			if ( isSection ) {
-				var navBtn = root.querySelector( '.mnprcp-nav-list li[data-obj="' + oid + '"] button' );
-				if ( navBtn ) {
-					navBtn.textContent = value || S.newSection;
-				}
-			}
+			root.querySelectorAll( '[data-label-of="' + oid + '"]' ).forEach( function ( lab ) {
+				lab.textContent = value || ( isPage ? S.newPage : ( isSection ? S.newSection : S.newField ) );
+			} );
 		}
 		if ( 'name' === prop || 'label' === prop ) {
 			var nm = root.querySelector( '[data-name-of="' + oid + '"]' );
 			if ( nm ) {
 				nm.textContent = obj.name || '';
 			}
+			var cp = root.querySelector( '[data-copy-of="' + oid + '"]' );
+			if ( cp ) {
+				cp.setAttribute( 'data-mnprcp-copy', shortcodeFor( obj, owner() ) );
+			}
 		}
-		if ( 'name' === prop || 'key' === prop || 'label' === prop ) {
-			refreshSnips( oid );
+		if ( 'key' === prop && isPage ) {
+			root.querySelectorAll( '[data-copy-of]' ).forEach( function ( b ) {
+				var f = reg[ b.getAttribute( 'data-copy-of' ) ];
+				if ( f ) {
+					b.setAttribute( 'data-mnprcp-copy', shortcodeFor( f, owner() ) );
+				}
+			} );
 		}
 
 		dirty();
@@ -728,8 +995,54 @@
 		}
 	}
 
+	/* ---------------- Clicks ---------------- */
+
+	var dialogOpen = false;
+
+	function openDialog() {
+		var dlg = document.getElementById( 'mnprcp-add-dialog' );
+		if ( dlg && dlg.showModal && ! dlg.open ) {
+			dlg.showModal();
+		}
+		dialogOpen = true;
+		var name = document.getElementById( 'mnprcp-add-name' );
+		if ( name ) {
+			name.focus();
+		}
+	}
+
+	function closeDialog() {
+		var dlg = document.getElementById( 'mnprcp-add-dialog' );
+		if ( dlg && dlg.open ) {
+			dlg.close();
+		}
+		dialogOpen = false;
+	}
+
+	root.addEventListener( 'keydown', function ( e ) {
+		if ( 'Enter' === e.key && e.target && 'mnprcp-add-name' === e.target.id ) {
+			e.preventDefault();
+			var btn = root.querySelector( '[data-act="add-confirm"]' );
+			if ( btn ) {
+				btn.click();
+			}
+		}
+	} );
+
+	root.addEventListener( 'close', function ( e ) {
+		if ( e.target && 'mnprcp-add-dialog' === e.target.id ) {
+			dialogOpen = false;
+		}
+	}, true );
+
 	root.addEventListener( 'click', function ( e ) {
 		var btn = e.target.closest( '[data-act]' );
+		// Clicking outside an open "…" menu closes it.
+		root.querySelectorAll( 'details.mnprcp-more[open]' ).forEach( function ( d ) {
+			if ( ! d.contains( e.target ) ) {
+				d.open = false;
+			}
+		} );
 		if ( ! btn ) {
 			return;
 		}
@@ -739,29 +1052,76 @@
 
 		switch ( act ) {
 			case 'select':
-				selected = 'site' === btn.getAttribute( 'data-i' ) ? 'site' : parseInt( btn.getAttribute( 'data-i' ), 10 );
+				sel = { kind: btn.getAttribute( 'data-kind' ), i: parseInt( btn.getAttribute( 'data-i' ), 10 ) || 0 };
+				confirmingRemove = false;
+				if ( 'content' === tab || 'settings' === tab ) {
+					tab = 'fields';
+				}
+				render();
+				break;
+			case 'tab':
+				tab = btn.getAttribute( 'data-tab' );
 				confirmingRemove = false;
 				render();
 				break;
-			case 'add-section':
-				newSection();
+			case 'add-open':
+				addKind = 'page';
+				render();
+				openDialog();
+				break;
+			case 'add-kind':
+				var typed = ( document.getElementById( 'mnprcp-add-name' ) || {} ).value || '';
+				addKind = btn.getAttribute( 'data-kind' );
+				render();
+				openDialog();
+				document.getElementById( 'mnprcp-add-name' ).value = typed;
+				break;
+			case 'add-close':
+				closeDialog();
+				break;
+			case 'add-confirm':
+				var label = ( ( document.getElementById( 'mnprcp-add-name' ) || {} ).value || '' ).trim();
+				if ( ! label ) {
+					document.getElementById( 'mnprcp-add-name' ).focus();
+					return;
+				}
+				closeDialog();
+				if ( 'page' === addKind ) {
+					newPage( label );
+				} else {
+					newSection( label );
+				}
+				tab = 'fields';
 				confirmingRemove = false;
 				dirty();
 				render();
-				focusFirst( '.mnprcp-panel input[type=text]' );
+				var add = root.querySelector( '.mnprcp-panel [data-act="add-field"]' );
+				if ( add ) {
+					add.focus();
+				}
 				break;
 			case 'remove-section':
+			case 'remove-page':
 				confirmingRemove = true;
 				render();
 				break;
-			case 'remove-section-no':
+			case 'remove-no':
 				confirmingRemove = false;
 				render();
 				break;
 			case 'remove-section-yes':
-				cfg.sections.splice( selected, 1 );
-				selected = cfg.sections.length ? Math.min( selected, cfg.sections.length - 1 ) : 'site';
+				cfg.sections.splice( sel.i, 1 );
+				sel = cfg.sections.length ? { kind: 'list', i: Math.min( sel.i, cfg.sections.length - 1 ) } : ( cfg.pages.length ? { kind: 'page', i: 0 } : { kind: 'site', i: 0 } );
 				confirmingRemove = false;
+				tab = 'fields';
+				dirty();
+				render();
+				break;
+			case 'remove-page-yes':
+				cfg.pages.splice( sel.i, 1 );
+				sel = cfg.pages.length ? { kind: 'page', i: Math.min( sel.i, cfg.pages.length - 1 ) } : ( cfg.sections.length ? { kind: 'list', i: 0 } : { kind: 'site', i: 0 } );
+				confirmingRemove = false;
+				tab = 'fields';
 				dirty();
 				render();
 				break;
@@ -821,11 +1181,14 @@
 	var form = document.getElementById( 'mnprcp-setup-form' );
 	form.addEventListener( 'submit', function () {
 		document.getElementById( 'mnprcp-setup-json' ).value = JSON.stringify( clean( cfg ) );
+		document.getElementById( 'mnprcp-setup-select' ).value = ( 'site' === sel.kind ? 'site' : sel.kind + ':' + ( current() || {} ).key ) + '|' + tab;
+		isDirty = false;
 	} );
-	// The Save button stays disabled until the builder is ready, so an empty setup can't be sent.
-	var saveBtn = form.querySelector( '[data-mnprcp-save]' );
-	if ( saveBtn ) {
+	// Saving is possible once the builder has loaded and something has changed
+	// (or straight away when there are unsaved changes from a failed save).
+	if ( saveBtn && data.hasDraft ) {
 		saveBtn.disabled = false;
+		dirty();
 	}
 
 	// "Start from scratch" on the welcome panel.
@@ -837,10 +1200,9 @@
 			if ( welcome ) {
 				welcome.hidden = true;
 			}
-			newSection();
-			dirty();
+			addKind = 'page';
 			render();
-			focusFirst( '.mnprcp-panel input[type=text]' );
+			openDialog();
 		} );
 	}
 

@@ -50,6 +50,7 @@ final class MNPRCP_Plugin {
 		if ( is_admin() ) {
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-setup.php';
+			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-content.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-settings.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-tools.php';
 			require_once MNPRCP_DIR . 'includes/admin/class-mnprcp-admin-pro.php';

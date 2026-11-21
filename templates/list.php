@@ -34,7 +34,7 @@ $mnprcp_query   = $d['query'];
 </div>
 
 <?php if ( $d['notice'] ) : ?>
-	<div class="mp-alert mp-alert-success" role="status"><?php echo esc_html( $d['notice'] ); ?></div>
+	<div class="mp-alert mp-alert-success mp-toast" role="status"><?php echo esc_html( $d['notice'] ); ?></div>
 <?php endif; ?>
 
 <form method="get" action="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] ) ); ?>" class="mp-search" role="search">
@@ -68,9 +68,11 @@ $mnprcp_query   = $d['query'];
 	<ul class="mp-list mp-card">
 		<?php
 		foreach ( $mnprcp_query->posts as $mnprcp_post ) :
-			$mnprcp_edit   = MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID );
-			$mnprcp_hidden = ! in_array( $mnprcp_post->post_status, array( 'publish', 'future' ), true );
-			$mnprcp_meta   = '';
+			$mnprcp_edit  = MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID );
+			$mnprcp_live  = 'publish' === $mnprcp_post->post_status;
+			$mnprcp_later = 'future' === $mnprcp_post->post_status;
+			$mnprcp_view  = $mnprcp_live && is_post_type_viewable( $mnprcp_post->post_type ) ? get_permalink( $mnprcp_post ) : '';
+			$mnprcp_meta  = '';
 			if ( $d['date_field'] ) {
 				$mnprcp_raw  = get_post_meta( $mnprcp_post->ID, $d['date_field']['name'], true );
 				$mnprcp_meta = $mnprcp_raw ? MNPRCP_Portal_Content::format_date( $mnprcp_raw, $d['date_field']['type'] ) : '';
@@ -110,14 +112,26 @@ $mnprcp_query   = $d['query'];
 						<span class="mp-list-title"><?php echo esc_html( '' !== $mnprcp_post->post_title ? $mnprcp_post->post_title : __( '(no title)', 'mnpr-client-portal' ) ); ?></span>
 						<span class="mp-list-meta"><?php echo esc_html( $mnprcp_meta ); ?></span>
 					</span>
-					<?php if ( $mnprcp_hidden ) : ?>
-						<span class="mp-badge"><?php esc_html_e( 'Hidden', 'mnpr-client-portal' ); ?></span>
+					<?php if ( $mnprcp_live ) : ?>
+						<span class="mn-tag mn-tag-live"><?php esc_html_e( 'Live', 'mnpr-client-portal' ); ?></span>
+					<?php elseif ( $mnprcp_later ) : ?>
+						<span class="mn-tag mn-tag-draft"><?php esc_html_e( 'Scheduled', 'mnpr-client-portal' ); ?></span>
+					<?php else : ?>
+						<span class="mn-tag mn-tag-draft"><?php esc_html_e( 'Draft', 'mnpr-client-portal' ); ?></span>
 					<?php endif; ?>
 				</a>
-				<span class="mp-list-actions">
-					<a href="<?php echo esc_url( $mnprcp_edit ); ?>" class="mp-btn mp-btn-small"><?php esc_html_e( 'Edit', 'mnpr-client-portal' ); ?></a>
-					<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID . '/delete' ) ); ?>" class="mp-btn mp-btn-small mp-btn-danger-text"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
-				</span>
+				<details class="mp-more">
+					<summary class="mn-icon-btn" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: entry title. */ __( 'More actions for %s', 'mnpr-client-portal' ), $mnprcp_post->post_title ) ); ?>">
+						<?php echo MNPRCP_Portal_View::icon( 'more' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
+					</summary>
+					<div class="mn-popover mp-more-menu">
+						<a class="mn-popover-item" href="<?php echo esc_url( $mnprcp_edit ); ?>"><?php esc_html_e( 'Edit', 'mnpr-client-portal' ); ?></a>
+						<?php if ( $mnprcp_view ) : ?>
+							<a class="mn-popover-item" href="<?php echo esc_url( $mnprcp_view ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View on website', 'mnpr-client-portal' ); ?></a>
+						<?php endif; ?>
+						<a class="mn-popover-item is-danger" href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID . '/delete' ) ); ?>"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
+					</div>
+				</details>
 			</li>
 		<?php endforeach; ?>
 	</ul>

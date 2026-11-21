@@ -1,6 +1,7 @@
 <?php
 /**
- * Sections & fields screen: starters for a new site and the setup builder.
+ * Content screen: starters for a new site and the setup builder (pages, lists
+ * and Business details, with their fields and how to show them on the site).
  *
  * The builder edits the whole setup in the browser and posts it back as JSON.
  * It is saved through the same validator as imports, so nothing invalid can be
@@ -35,7 +36,7 @@ class MNPRCP_Admin_Setup {
 	 * @param string $hook Screen hook.
 	 */
 	public static function assets( $hook ) {
-		if ( 'toplevel_page_' . self::PAGE !== $hook ) {
+		if ( 'toplevel_page_' . self::PAGE !== $hook || MNPRCP_Admin_Content::target() ) {
 			return;
 		}
 		wp_enqueue_script( 'mnprcp-admin-copy', MNPRCP_URL . 'assets/admin-copy.js', array(), MNPRCP_Admin::version( 'admin-copy.js' ), true );
@@ -72,22 +73,32 @@ class MNPRCP_Admin_Setup {
 		}
 
 		$data = array(
-			'config'     => $config,
-			'savedKeys'  => self::saved_identity(),
-			'types'      => $types,
-			'icons'      => MNPRCP_Validator::ICONS,
-			'postTypes'  => $post_types,
-			'reserved'   => array(
+			'config'         => $config,
+			'savedKeys'      => self::saved_identity(),
+			'types'          => $types,
+			'icons'          => MNPRCP_Validator::ICONS,
+			'postTypes'      => $post_types,
+			'reserved'       => array(
 				'sections' => MNPRCP_Validator::RESERVED_SECTION_KEYS,
 				'postType' => MNPRCP_Validator::RESERVED_POST_TYPES,
 				'fields'   => MNPRCP_Validator::RESERVED_FIELD_NAMES,
 			),
-			'portalUrl'  => MNPRCP_Portal::url(),
-			'focus'      => is_string( $draft ) ? (string) get_transient( self::draft_key() . '_focus' ) : '',
-			'longTypes'  => MNPRCP_Validator::LONG_TYPES,
-			'homeUrl'    => trailingslashit( home_url() ),
-			'displayUrl' => admin_url( 'admin.php?page=' . MNPRCP_Admin_Display::PAGE ),
-			'strings'    => self::strings(),
+			'portalUrl'      => trailingslashit( MNPRCP_Portal::url() ),
+			'focus'          => is_string( $draft ) ? (string) get_transient( self::draft_key() . '_focus' ) : '',
+			'hasDraft'       => is_string( $draft ),
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only: which item and tab to open.
+			'select'         => isset( $_GET['select'] ) ? sanitize_text_field( wp_unslash( $_GET['select'] ) ) : '',
+			'tab'            => isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '',
+			// phpcs:enable
+			'longTypes'      => MNPRCP_Validator::LONG_TYPES,
+			'homeUrl'        => trailingslashit( home_url() ),
+			'toolsUrl'       => admin_url( 'admin.php?page=' . MNPRCP_Admin_Tools::PAGE . '#reference' ),
+			'mailDomain'     => MNPRCP_Site_Tools::MAIL_DOMAIN,
+			'contentUrl'     => admin_url( 'admin.php?page=' . self::PAGE . '&edit=' ),
+			'contentEditing' => true,
+			'presetsUrl'     => '#mnprcp-presets',
+			'pagePrefix'     => MNPRCP_Values::PAGE_OPTION_PREFIX,
+			'strings'        => self::strings(),
 		);
 		wp_add_inline_script( 'mnprcp-builder', 'window.mnprcpBuilder = ' . wp_json_encode( $data ) . ';', 'before' );
 	}
@@ -102,11 +113,13 @@ class MNPRCP_Admin_Setup {
 		$out = array(
 			'postTypes' => array(),
 			'fields'    => array(),
+			'pages'     => array(),
 		);
 		foreach ( MNPRCP_Config::get()['sections'] as $s ) {
 			$out['postTypes'][]               = $s['post_type'];
 			$out['fields'][ $s['post_type'] ] = wp_list_pluck( $s['fields'], 'name' );
 		}
+		$out['pages'] = wp_list_pluck( MNPRCP_Config::get()['pages'], 'key' );
 		return $out;
 	}
 
@@ -120,11 +133,104 @@ class MNPRCP_Admin_Setup {
 			'sections'             => __( 'Sections', 'mnpr-client-portal' ),
 			'addSection'           => __( 'Add section', 'mnpr-client-portal' ),
 			'newSection'           => __( 'New section', 'mnpr-client-portal' ),
-			'siteDetails'          => __( 'Site details', 'mnpr-client-portal' ),
-			'siteDetailsHelp'      => __( 'One set of details for the whole site, such as contact details, opening hours, logo and social links.', 'mnpr-client-portal' ),
+			'siteDetails'          => __( 'Business details', 'mnpr-client-portal' ),
+			'siteDetailsHelp'      => __( 'Facts used all over the site, such as contact details, opening hours, logo and social links. Each one can be shown anywhere: pages, headers, footers and templates.', 'mnpr-client-portal' ),
+			'siteName'             => __( 'Name', 'mnpr-client-portal' ),
+			'siteNameHelp'         => __( 'Shown in the portal menu.', 'mnpr-client-portal' ),
+			'contentNav'           => __( 'Content in the portal', 'mnpr-client-portal' ),
+			'pagesHeading'         => __( 'Pages', 'mnpr-client-portal' ),
+			'listsHeading'         => __( 'Lists', 'mnpr-client-portal' ),
+			'everywhereHeading'    => __( 'Everywhere on the site', 'mnpr-client-portal' ),
+			'noPages'              => __( 'None yet', 'mnpr-client-portal' ),
+			'noLists'              => __( 'None yet', 'mnpr-client-portal' ),
+			'add'                  => __( 'Add', 'mnpr-client-portal' ),
+			'newPage'              => __( 'New page', 'mnpr-client-portal' ),
+			'kindPage'             => __( 'Page · appears once on the site', 'mnpr-client-portal' ),
+			'kindList'             => __( 'List · many items of the same kind', 'mnpr-client-portal' ),
+			'kindSite'             => __( 'Used all over the site', 'mnpr-client-portal' ),
+			/* translators: %d: number of fields. */
+			'nFields'              => __( '%d fields', 'mnpr-client-portal' ),
+			'oneField'             => __( '1 field', 'mnpr-client-portal' ),
+			'tabFields'            => __( 'Fields', 'mnpr-client-portal' ),
+			'tabContent'           => __( 'Content', 'mnpr-client-portal' ),
+			'tabWeb'               => __( 'On your website', 'mnpr-client-portal' ),
+			'tabSettings'          => __( 'Settings', 'mnpr-client-portal' ),
+			'copyShortcode'        => __( 'Copy shortcode', 'mnpr-client-portal' ),
+			/* translators: %s: field label. */
+			'moreFor'              => __( 'More options for %s', 'mnpr-client-portal' ),
+			'done'                 => __( 'Done', 'mnpr-client-portal' ),
+			'noFieldsYet'          => __( 'No fields yet. Add the first one below.', 'mnpr-client-portal' ),
+			'nextPage'             => __( 'Next: save, then add the content yourself or leave it for your client in the portal.', 'mnpr-client-portal' ),
+			'nextList'             => __( 'Next: save, then add the first items yourself or leave them for your client in the portal.', 'mnpr-client-portal' ),
+			'contentSaveFirst'     => __( 'Save your changes first, then you can fill in the content.', 'mnpr-client-portal' ),
+			'contentPage'          => __( 'Paste in your client\'s copy here, or leave it for them to fill in from the portal. Anything saved shows on the site straight away.', 'mnpr-client-portal' ),
+			'contentList'          => __( 'Items in a list are added and edited in the portal, the same way your client does it.', 'mnpr-client-portal' ),
+			'fillIn'               => __( 'Fill in the content', 'mnpr-client-portal' ),
+			'openInPortal'         => __( 'Open in the portal', 'mnpr-client-portal' ),
+			/* translators: %s: list name, e.g. "Events". */
+			'openList'             => __( 'Open %s in the portal', 'mnpr-client-portal' ),
+			'webLists'             => __( 'Show the list', 'mnpr-client-portal' ),
+			'webFields'            => __( 'Show one field', 'mnpr-client-portal' ),
+			'webEmails'            => __( 'Contact form emails', 'mnpr-client-portal' ),
+			'webEmailsHelp'        => __( 'To send a form\'s emails to an address your client keeps up to date here, use this as the recipient in your form plugin. It\'s swapped for the saved address when the email is sent, or the site\'s admin email if it\'s empty.', 'mnpr-client-portal' ),
+			'webRecipient'         => __( 'Recipient', 'mnpr-client-portal' ),
+			'webMore'              => __( 'All shortcode options and theme functions are in Tools.', 'mnpr-client-portal' ),
+			'webMoreLink'          => __( 'Open the reference', 'mnpr-client-portal' ),
+			'usePageShortcodeNote' => __( 'Works on any page, post or template.', 'mnpr-client-portal' ),
+			'usePageOption'        => __( 'Saved as this site option. Use it where your page builder can read site options; otherwise use the shortcode.', 'mnpr-client-portal' ),
+			'pageName'             => __( 'Page name', 'mnpr-client-portal' ),
+			'pageNameHelp'         => __( 'Your client sees this in the portal menu.', 'mnpr-client-portal' ),
+			'pageEnabled'          => __( 'Page switched on', 'mnpr-client-portal' ),
+			'pageEnabledHelp'      => __( 'Switching a page off hides it from the portal and its shortcodes show nothing. Its content is kept.', 'mnpr-client-portal' ),
+			'pageKeyHelp'          => __( 'Used in the portal web address and the shortcodes. Lowercase letters, numbers and underscores. If you change it, update the shortcodes on your site.', 'mnpr-client-portal' ),
+			'removePage'           => __( 'Remove page', 'mnpr-client-portal' ),
+			'confirmDeletePage'    => __( 'Remove this page? Its content is kept and comes back if you add a page with the same address again.', 'mnpr-client-portal' ),
+			'advanced'             => __( 'Advanced', 'mnpr-client-portal' ),
+			'addTitle'             => __( 'What would you like to add?', 'mnpr-client-portal' ),
+			'addIntro'             => __( 'You can add fields and change any of this afterwards.', 'mnpr-client-portal' ),
+			'aPage'                => __( 'A page', 'mnpr-client-portal' ),
+			'aPageDesc'            => __( 'Content that appears once, such as the About page text, a home page intro or a photo.', 'mnpr-client-portal' ),
+			'aList'                => __( 'A list', 'mnpr-client-portal' ),
+			'aListDesc'            => __( 'Many items of the same kind, such as events, news, services or team members.', 'mnpr-client-portal' ),
+			'pagePlaceholder'      => __( 'e.g. About page', 'mnpr-client-portal' ),
+			'listPlaceholder'      => __( 'e.g. Events', 'mnpr-client-portal' ),
+			'addNameHelp'          => __( 'Your client sees this in the portal menu.', 'mnpr-client-portal' ),
+			'addPage'              => __( 'Add page', 'mnpr-client-portal' ),
+			'addList'              => __( 'Add list', 'mnpr-client-portal' ),
+			'presetInstead'        => __( 'Start from a preset instead', 'mnpr-client-portal' ),
+			'iconNames'            => array(
+				'calendar'  => __( 'Calendar', 'mnpr-client-portal' ),
+				'music'     => __( 'Music', 'mnpr-client-portal' ),
+				'video'     => __( 'Video', 'mnpr-client-portal' ),
+				'news'      => __( 'News', 'mnpr-client-portal' ),
+				'image'     => __( 'Image', 'mnpr-client-portal' ),
+				'star'      => __( 'Star', 'mnpr-client-portal' ),
+				'quote'     => __( 'Quote', 'mnpr-client-portal' ),
+				'list'      => __( 'List', 'mnpr-client-portal' ),
+				'tag'       => __( 'Tag', 'mnpr-client-portal' ),
+				'users'     => __( 'People', 'mnpr-client-portal' ),
+				'user'      => __( 'Person', 'mnpr-client-portal' ),
+				'map'       => __( 'Map pin', 'mnpr-client-portal' ),
+				'clock'     => __( 'Clock', 'mnpr-client-portal' ),
+				'food'      => __( 'Food', 'mnpr-client-portal' ),
+				'cart'      => __( 'Basket', 'mnpr-client-portal' ),
+				'tool'      => __( 'Tool', 'mnpr-client-portal' ),
+				'heart'     => __( 'Heart', 'mnpr-client-portal' ),
+				'home'      => __( 'Home', 'mnpr-client-portal' ),
+				'mail'      => __( 'Envelope', 'mnpr-client-portal' ),
+				'phone'     => __( 'Phone', 'mnpr-client-portal' ),
+				'ticket'    => __( 'Ticket', 'mnpr-client-portal' ),
+				'trophy'    => __( 'Trophy', 'mnpr-client-portal' ),
+				'briefcase' => __( 'Briefcase', 'mnpr-client-portal' ),
+				'brush'     => __( 'Brush', 'mnpr-client-portal' ),
+				'car'       => __( 'Car', 'mnpr-client-portal' ),
+				'leaf'      => __( 'Leaf', 'mnpr-client-portal' ),
+				'file'      => __( 'Page', 'mnpr-client-portal' ),
+				'grid'      => __( 'Grid', 'mnpr-client-portal' ),
+			),
 			'off'                  => __( 'Off', 'mnpr-client-portal' ),
 			'sectionSettings'      => __( 'Section settings', 'mnpr-client-portal' ),
-			'name'                 => __( 'Name (plural)', 'mnpr-client-portal' ),
+			'name'                 => __( 'List name', 'mnpr-client-portal' ),
 			'nameHelp'             => __( 'Shown in the portal menu, e.g. "Events".', 'mnpr-client-portal' ),
 			'singular'             => __( 'Name for one item', 'mnpr-client-portal' ),
 			'singularHelp'         => __( 'Used on buttons, e.g. "Add event".', 'mnpr-client-portal' ),
@@ -136,7 +242,7 @@ class MNPRCP_Admin_Setup {
 			'existingType'         => __( 'Use an existing content type', 'mnpr-client-portal' ),
 			'postTypeName'         => __( 'Content type name', 'mnpr-client-portal' ),
 			'postTypeHelp'         => __( 'Up to 20 characters: lowercase letters, numbers, dashes and underscores. Content is stored under this name, so avoid changing it later.', 'mnpr-client-portal' ),
-			'postTypeLocked'       => __( 'This section already has content stored under this name. Changing it would hide that content (it isn\'t deleted).', 'mnpr-client-portal' ),
+			'postTypeLocked'       => __( 'This list already has content stored under this name. Changing it would hide that content (it isn\'t deleted).', 'mnpr-client-portal' ),
 			'existingPick'         => __( 'Content type', 'mnpr-client-portal' ),
 			'builtIn'              => __( 'Built-in parts of the form', 'mnpr-client-portal' ),
 			'supTitle'             => __( 'Title', 'mnpr-client-portal' ),
@@ -147,12 +253,12 @@ class MNPRCP_Admin_Setup {
 			'archive'              => __( 'Has a listing page', 'mnpr-client-portal' ),
 			'slug'                 => __( 'Website address', 'mnpr-client-portal' ),
 			'slugHelp'             => __( 'e.g. "events" gives yoursite.com/events/', 'mnpr-client-portal' ),
-			'enabled'              => __( 'Section switched on', 'mnpr-client-portal' ),
-			'enabledHelp'          => __( 'Switching a section off hides it from the portal and the website. Its content is kept.', 'mnpr-client-portal' ),
+			'enabled'              => __( 'List switched on', 'mnpr-client-portal' ),
+			'enabledHelp'          => __( 'Switching a list off hides it from the portal and the website. Its content is kept.', 'mnpr-client-portal' ),
 			'ownOnly'              => __( 'Portal users only see entries they added', 'mnpr-client-portal' ),
 			'fieldOnWebsite'       => __( 'On the website', 'mnpr-client-portal' ),
 			'showPage'             => __( 'Show on its page', 'mnpr-client-portal' ),
-			'showPageOff'          => __( 'Used when "Show the fields on each item\'s page automatically" is switched on for this section.', 'mnpr-client-portal' ),
+			'showPageOff'          => __( 'Used when "Show the fields on each item\'s page automatically" is switched on for this list (Settings, Advanced).', 'mnpr-client-portal' ),
 			'showList'             => __( 'Show in lists', 'mnpr-client-portal' ),
 			'showListHelp'         => __( 'Used by list shortcodes and blocks that don\'t name their own fields. Shortcodes and blocks that name this field always show it.', 'mnpr-client-portal' ),
 			'useTitle'             => __( 'Use on your site', 'mnpr-client-portal' ),
@@ -178,7 +284,8 @@ class MNPRCP_Admin_Setup {
 			'useUpcoming'          => __( 'Upcoming only', 'mnpr-client-portal' ),
 			'useUpcomingNote'      => __( 'Sorted by the first date field. Use show="past" for past items.', 'mnpr-client-portal' ),
 			'useCards'             => __( 'Cards', 'mnpr-client-portal' ),
-			'useListOptions'       => __( 'Other options: fields="name,name", image="0", empty="Nothing coming up".', 'mnpr-client-portal' ),
+			/* translators: %s: example field names, separated by commas. */
+			'useListOptions'       => __( 'Other options: fields="%s", image="0", empty="Nothing coming up".', 'mnpr-client-portal' ),
 			'useListBlock'         => __( 'In the block editor, you can also use the "Client Portal list" block.', 'mnpr-client-portal' ),
 			'useArchive'           => __( 'Listing page:', 'mnpr-client-portal' ),
 			'autoDisplay'          => __( 'Show the fields on each item\'s page automatically', 'mnpr-client-portal' ),
@@ -196,8 +303,8 @@ class MNPRCP_Admin_Setup {
 			'mapUrl'               => __( 'Ticket or booking link', 'mnpr-client-portal' ),
 			'mapPrice'             => __( 'Price', 'mnpr-client-portal' ),
 			'mapSoldOut'           => __( 'Sold out', 'mnpr-client-portal' ),
-			'deleteSection'        => __( 'Remove section', 'mnpr-client-portal' ),
-			'confirmDelete'        => __( 'Remove this section? Its content isn\'t deleted and comes back if you add the section again with the same content type.', 'mnpr-client-portal' ),
+			'deleteSection'        => __( 'Remove list', 'mnpr-client-portal' ),
+			'confirmDelete'        => __( 'Remove this list? Its content isn\'t deleted and comes back if you add the list again with the same content type.', 'mnpr-client-portal' ),
 			'yesRemove'            => __( 'Yes, remove it', 'mnpr-client-portal' ),
 			'cancel'               => __( 'Cancel', 'mnpr-client-portal' ),
 			'fields'               => __( 'Fields', 'mnpr-client-portal' ),
@@ -268,15 +375,35 @@ class MNPRCP_Admin_Setup {
 		if ( ! current_user_can( MNPRCP_Admin::CAP ) ) {
 			return;
 		}
+		// Filling in a page's or Business details' content: its own screen.
+		if ( MNPRCP_Admin_Content::target() ) {
+			MNPRCP_Admin_Content::render();
+			return;
+		}
 		$config   = MNPRCP_Config::get();
-		$is_empty = ! $config['sections'] && ! $config['site_details']['fields'] && false === get_transient( self::draft_key() );
+		$is_empty = ! $config['sections'] && ! $config['pages'] && ! $config['site_details']['fields'] && false === get_transient( self::draft_key() );
 		$draft    = false !== get_transient( self::draft_key() );
 		?>
-		<div class="wrap mnprcp-wrap">
-			<?php MNPRCP_Admin::header( __( 'Sections & fields', 'mnpr-client-portal' ) ); ?>
+		<div class="wrap mnprcp-wrap mnprcp-ui">
+			<div class="mn-head mnprcp-sticky-head">
+				<div>
+					<h1 class="mn-head-title"><?php esc_html_e( 'Content', 'mnpr-client-portal' ); ?></h1>
+					<p class="mn-head-desc"><?php esc_html_e( 'Choose what your client can edit, and copy the shortcodes to show it on the site.', 'mnpr-client-portal' ); ?></p>
+				</div>
+				<div class="mn-head-actions">
+					<a class="mn-btn mn-btn-ghost" href="<?php echo esc_url( MNPRCP_Portal::url() ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open portal', 'mnpr-client-portal' ); ?> <span class="dashicons dashicons-external" aria-hidden="true"></span></a>
+					<span class="mn-dirty" data-mnprcp-dirty hidden><?php esc_html_e( 'Unsaved changes', 'mnpr-client-portal' ); ?></span>
+					<button type="submit" form="mnprcp-setup-form" class="mn-btn mn-btn-primary" disabled data-mnprcp-save><?php esc_html_e( 'Save changes', 'mnpr-client-portal' ); ?></button>
+				</div>
+			</div>
+			<hr class="wp-header-end">
 			<?php MNPRCP_Admin::show_flash(); ?>
 			<?php if ( $draft ) : ?>
 				<div class="notice notice-warning"><p><?php esc_html_e( 'Your last changes weren\'t saved yet. They\'re shown below so you can fix them and save again.', 'mnpr-client-portal' ); ?></p></div>
+			<?php endif; ?>
+
+			<?php if ( ! $is_empty && ! $draft ) : ?>
+				<?php MNPRCP_Admin_Pro::notice(); ?>
 			<?php endif; ?>
 
 			<?php if ( $is_empty ) : ?>
@@ -291,21 +418,26 @@ class MNPRCP_Admin_Setup {
 				<input type="hidden" name="action" value="mnprcp_save_setup">
 				<?php wp_nonce_field( 'mnprcp_save_setup' ); ?>
 				<textarea name="mnprcp_setup" id="mnprcp-setup-json" hidden></textarea>
+				<input type="hidden" name="mnprcp_select" id="mnprcp-setup-select" value="">
 				<div id="mnprcp-builder" class="mnprcp-builder">
 					<p class="mnprcp-loading"><?php esc_html_e( 'Loading…', 'mnpr-client-portal' ); ?></p>
 					<noscript><p><?php esc_html_e( 'The setup builder needs JavaScript. You can still import a setup file under Client Portal → Tools.', 'mnpr-client-portal' ); ?></p></noscript>
 				</div>
-				<div class="mnprcp-savebar">
-					<button type="submit" class="button button-primary button-large" disabled data-mnprcp-save><?php esc_html_e( 'Save setup', 'mnpr-client-portal' ); ?></button>
-					<span class="mnprcp-dirty" hidden><?php esc_html_e( 'Unsaved changes', 'mnpr-client-portal' ); ?></span>
-				</div>
 			</form>
 
 			<?php if ( ! $is_empty ) : ?>
-				<details class="mnprcp-presets-later">
+				<details class="mnprcp-presets-later" id="mnprcp-presets">
 					<summary><?php esc_html_e( 'Start again from a preset', 'mnpr-client-portal' ); ?></summary>
-					<p><?php esc_html_e( 'This replaces your current sections and fields. Content that has already been added is kept.', 'mnpr-client-portal' ); ?></p>
+					<p><?php esc_html_e( 'This replaces your current pages, lists and fields. Content that has already been added is kept.', 'mnpr-client-portal' ); ?></p>
 					<?php self::preset_cards( true ); ?>
+					<?php
+					/**
+					 * Print something under the presets on the Content screen (Pro adds a link to its Presets screen).
+					 *
+					 * @since 1.4.0
+					 */
+					do_action( 'mnprcp_presets_after' );
+					?>
 				</details>
 			<?php endif; ?>
 		</div>
@@ -371,18 +503,18 @@ class MNPRCP_Admin_Setup {
 			if ( $result['saved'] ) {
 				delete_transient( self::draft_key() );
 				delete_transient( self::draft_key() . '_focus' );
-				MNPRCP_Admin::flash( 'success', __( 'Setup saved.', 'mnpr-client-portal' ) );
+				MNPRCP_Admin::flash( 'success', __( 'Changes saved.', 'mnpr-client-portal' ) );
 			} else {
 				// Keep the sanitised setup so the builder can reopen it for fixing.
 				set_transient( self::draft_key(), wp_json_encode( $config ), DAY_IN_SECONDS );
 				// Open the builder on the first section with a problem.
 				$focus = '';
 				foreach ( $result['errors'] as $error ) {
-					if ( preg_match( '/^Section "([^"]+)"/', $error, $m ) ) {
+					if ( preg_match( '/^(?:Section|Page) "([^"]+)"/', $error, $m ) ) {
 						$focus = $m[1];
 						break;
 					}
-					if ( 0 === strpos( $error, __( 'Site details', 'mnpr-client-portal' ) ) ) {
+					if ( 0 === strpos( $error, __( 'Business details', 'mnpr-client-portal' ) ) ) {
 						$focus = '__site';
 						break;
 					}
@@ -391,7 +523,14 @@ class MNPRCP_Admin_Setup {
 				MNPRCP_Admin::flash( 'error', __( 'Nothing was saved yet. Please fix the following:', 'mnpr-client-portal' ), $result['errors'] );
 			}
 		}
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::PAGE ) );
+		// Reopen the same page, list or Business details, on the same tab.
+		$back = array( 'page' => self::PAGE );
+		$pick = isset( $_POST['mnprcp_select'] ) ? sanitize_text_field( wp_unslash( $_POST['mnprcp_select'] ) ) : '';
+		if ( preg_match( '/^(site|page:[a-z0-9_]+|list:[a-z0-9_]+)\|(fields|content|web|settings)$/', $pick, $m ) ) {
+			$back['select'] = $m[1];
+			$back['tab']    = 'content' === $m[2] ? 'content' : $m[2];
+		}
+		wp_safe_redirect( add_query_arg( $back, admin_url( 'admin.php' ) ) );
 		exit;
 	}
 
@@ -407,7 +546,7 @@ class MNPRCP_Admin_Setup {
 		$id     = isset( $_POST['preset'] ) ? sanitize_key( wp_unslash( $_POST['preset'] ) ) : '';
 		$preset = MNPRCP_Presets::get( $id );
 		$config = MNPRCP_Config::get();
-		$has    = $config['sections'] || $config['site_details']['fields'];
+		$has    = $config['sections'] || $config['pages'] || $config['site_details']['fields'];
 
 		if ( ! $preset ) {
 			MNPRCP_Admin::flash( 'error', __( 'That starter couldn\'t be found.', 'mnpr-client-portal' ) );

@@ -16,14 +16,17 @@ $mnprcp_err = $d['errors'];
 </div>
 
 <?php if ( $d['saved'] ) : ?>
-	<div class="mp-alert mp-alert-success" role="status"><?php esc_html_e( 'Your account has been updated.', 'mnpr-client-portal' ); ?></div>
+	<div class="mp-alert mp-alert-success mp-toast" role="status"><?php esc_html_e( 'Changes saved.', 'mnpr-client-portal' ); ?></div>
 <?php endif; ?>
 <?php if ( $mnprcp_err ) : ?>
 	<div class="mp-alert mp-alert-error" role="alert"><?php echo esc_html( isset( $mnprcp_err['form'] ) ? $mnprcp_err['form'] : __( 'Nothing was saved. Please check the highlighted fields.', 'mnpr-client-portal' ) ); ?></div>
 <?php endif; ?>
 
-<form method="post" action="<?php echo esc_url( MNPRCP_Portal::url( 'account' ) ); ?>" class="mp-form mp-card" data-mp-form>
+<form method="post" action="<?php echo esc_url( MNPRCP_Portal::url( 'account' ) ); ?>" class="mp-form mp-account" data-mp-form>
 	<?php MNPRCP_Portal_View::nonce( 'mnprcp_account' ); ?>
+
+	<div class="mp-card">
+	<h2 class="mp-card-title"><?php esc_html_e( 'Your details', 'mnpr-client-portal' ); ?></h2>
 
 	<?php
 	$mnprcp_rows = array(
@@ -40,8 +43,10 @@ $mnprcp_err = $d['errors'];
 			<?php endif; ?>
 		</div>
 	<?php endforeach; ?>
+	</div>
 
-	<h2 class="mp-subhead"><?php esc_html_e( 'Change password', 'mnpr-client-portal' ); ?></h2>
+	<div class="mp-card">
+	<h2 class="mp-card-title"><?php esc_html_e( 'Password', 'mnpr-client-portal' ); ?></h2>
 	<p class="mp-help"><?php esc_html_e( 'Leave these blank to keep your current password.', 'mnpr-client-portal' ); ?></p>
 	<div class="mp-field<?php echo isset( $mnprcp_err['pass1'] ) ? ' has-error' : ''; ?>">
 		<label for="mp-pass1"><?php esc_html_e( 'New password', 'mnpr-client-portal' ); ?></label>
@@ -65,6 +70,7 @@ $mnprcp_err = $d['errors'];
 		<?php if ( isset( $mnprcp_err['current_pass'] ) ) : ?>
 			<p class="mp-error"><?php echo esc_html( $mnprcp_err['current_pass'] ); ?></p>
 		<?php endif; ?>
+	</div>
 	</div>
 
 	<div class="mp-actions">

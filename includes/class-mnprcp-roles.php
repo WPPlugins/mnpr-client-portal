@@ -85,6 +85,29 @@ class MNPRCP_Roles {
 	}
 
 	/**
+	 * Whether the current user may edit a page's content in the portal.
+	 *
+	 * @since 1.4.0
+	 *
+	 * @param array $page Page definition.
+	 * @return bool
+	 */
+	public static function can_manage_page( array $page ) {
+		if ( ! self::can_use_portal() || ! $page['enabled'] || ! $page['fields'] ) {
+			return false;
+		}
+		/**
+		 * Filters whether the current user may edit a page in the portal.
+		 *
+		 * @since 1.4.0
+		 *
+		 * @param bool  $allowed Whether allowed.
+		 * @param array $page    Page definition.
+		 */
+		return (bool) apply_filters( 'mnprcp_can_manage_page', true, $page );
+	}
+
+	/**
 	 * Whether the current user only sees their own entries in a section.
 	 *
 	 * Site administrators always see everything.

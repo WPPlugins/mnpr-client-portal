@@ -1,0 +1,163 @@
+/*
+ * MNPR Client Portal – shared look for the portal and the admin screens.
+ *
+ * Design tokens (CSS variables) plus a small set of components, all prefixed
+ * "mn-" so they never clash with WordPress or theme styles. The portal and the
+ * admin screens build on these; neither styles bare HTML elements from here.
+ *
+ * @since 1.4.0
+ */
+
+:root {
+	/* Colour */
+	--mn-bg: #f7f8fa;
+	--mn-surface: #ffffff;
+	--mn-surface-2: #fafbfc;
+	--mn-hover: #f1f3f6;
+	--mn-border: #e7e9ee;
+	--mn-border-strong: #d5d9e0;
+	--mn-text: #111827;
+	--mn-text-2: #374151;
+	--mn-muted: #5b6170;
+	--mn-faint: #6b7280;
+	--mn-accent: #4f46e5;
+	--mn-accent-soft: color-mix(in srgb, var(--mn-accent) 10%, #fff);
+	--mn-accent-ink: color-mix(in srgb, var(--mn-accent) 82%, #000);
+	--mn-danger: #b42318;
+	--mn-danger-soft: #fef3f2;
+	--mn-success: #067647;
+	--mn-success-soft: #ecfdf3;
+	--mn-warning: #b54708;
+	--mn-warning-soft: #fffaeb;
+
+	/* Type */
+	--mn-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+	--mn-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--mn-text-xs: 12px;
+	--mn-text-sm: 13px;
+	--mn-text-md: 14px;
+	--mn-text-lg: 15px;
+	--mn-h1: 26px;
+	--mn-h2: 18px;
+	--mn-h3: 15px;
+
+	/* Shape and space */
+	--mn-radius-sm: 8px;
+	--mn-radius: 10px;
+	--mn-radius-lg: 14px;
+	--mn-space-1: 4px;
+	--mn-space-2: 8px;
+	--mn-space-3: 12px;
+	--mn-space-4: 16px;
+	--mn-space-5: 24px;
+	--mn-space-6: 32px;
+	--mn-shadow-pop: 0 12px 28px rgba(17, 24, 39, .12), 0 2px 6px rgba(17, 24, 39, .06);
+	--mn-ring: 0 0 0 3px color-mix(in srgb, var(--mn-accent) 22%, transparent);
+}
+
+/* Page header: title, one line of description, actions on the right */
+.mn-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--mn-space-4); flex-wrap: wrap; margin: 0 0 var(--mn-space-5); }
+.mn-head-title { margin: 0; font-size: var(--mn-h1); line-height: 1.25; font-weight: 650; letter-spacing: -.01em; color: var(--mn-text); }
+.mn-head-desc { margin: 4px 0 0; color: var(--mn-muted); font-size: var(--mn-text-md); }
+.mn-head-actions { display: flex; align-items: center; gap: var(--mn-space-2); flex-wrap: wrap; }
+
+/* Cards */
+.mn-card { background: var(--mn-surface); border: 1px solid var(--mn-border); border-radius: var(--mn-radius-lg); padding: var(--mn-space-5); }
+.mn-card-flush { padding: 0; overflow: hidden; }
+.mn-card-title { margin: 0 0 var(--mn-space-4); font-size: var(--mn-h2); font-weight: 650; color: var(--mn-text); }
+.mn-section-label { margin: 0 0 var(--mn-space-3); font-size: var(--mn-text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mn-muted); }
+
+/* Buttons */
+.mn-btn {
+	display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+	min-height: 40px; padding: 8px 16px; border: 1px solid transparent; border-radius: var(--mn-radius-sm);
+	background: var(--mn-hover); color: var(--mn-text); font: 600 var(--mn-text-md)/1.2 var(--mn-font);
+	text-decoration: none; cursor: pointer; white-space: nowrap;
+	transition: background-color .12s, border-color .12s, color .12s;
+}
+.mn-btn:hover { background: #e8ebf0; color: var(--mn-text); }
+.mn-btn:focus-visible { outline: none; box-shadow: var(--mn-ring); }
+.mn-btn svg { width: 16px; height: 16px; flex: none; }
+.mn-btn-primary { background: var(--mn-accent); color: #fff; }
+.mn-btn-primary:hover { background: var(--mn-accent-ink); color: #fff; }
+.mn-btn-outline { background: var(--mn-surface); border-color: var(--mn-border); color: var(--mn-text-2); font-weight: 500; }
+.mn-btn-outline:hover { background: var(--mn-hover); }
+.mn-btn-ghost { background: transparent; color: var(--mn-text-2); font-weight: 500; }
+.mn-btn-ghost:hover { background: var(--mn-hover); }
+.mn-btn-danger { background: transparent; color: var(--mn-danger); font-weight: 500; }
+.mn-btn-danger:hover { background: var(--mn-danger-soft); color: var(--mn-danger); }
+.mn-btn-sm { min-height: 32px; padding: 5px 12px; font-size: var(--mn-text-sm); }
+.mn-btn-lg { min-height: 44px; padding: 10px 20px; font-size: var(--mn-text-lg); }
+.mn-btn[disabled], .mn-btn[aria-disabled=true] { opacity: .5; cursor: default; pointer-events: none; }
+.mn-btn.is-done { background: var(--mn-success-soft); border-color: #a5f3c6; color: var(--mn-success); }
+
+/* Icon-only buttons (always with an aria-label) */
+.mn-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--mn-radius-sm); background: transparent; color: var(--mn-faint); cursor: pointer; }
+.mn-icon-btn:hover { background: var(--mn-hover); color: var(--mn-text); }
+.mn-icon-btn:focus-visible { outline: none; box-shadow: var(--mn-ring); }
+.mn-icon-btn svg { width: 18px; height: 18px; }
+
+/* Form controls */
+.mn-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 var(--mn-space-5); min-width: 0; }
+.mn-label { font-weight: 600; font-size: var(--mn-text-md); color: var(--mn-text); }
+.mn-optional { font-weight: 400; color: var(--mn-faint); }
+.mn-help { margin: 0; font-size: var(--mn-text-sm); color: var(--mn-muted); }
+.mn-input, .mn-select, .mn-textarea {
+	width: 100%; min-height: 42px; padding: 9px 12px; box-sizing: border-box;
+	border: 1px solid var(--mn-border-strong); border-radius: var(--mn-radius-sm);
+	background: var(--mn-surface); color: var(--mn-text); font: 400 var(--mn-text-lg)/1.4 var(--mn-font);
+	box-shadow: none; transition: border-color .12s, box-shadow .12s;
+}
+.mn-textarea { resize: vertical; }
+.mn-input:focus, .mn-select:focus, .mn-textarea:focus { outline: none; border-color: var(--mn-accent); box-shadow: var(--mn-ring); }
+
+/* Tags: field types and statuses */
+.mn-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: var(--mn-hover); color: var(--mn-text-2); font-size: var(--mn-text-xs); font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.mn-tag-live { background: var(--mn-accent-soft); color: var(--mn-accent-ink); }
+.mn-tag-draft { background: var(--mn-hover); color: var(--mn-text-2); }
+.mn-tag-warning { background: var(--mn-warning-soft); color: var(--mn-warning); }
+.mn-code { font-family: var(--mn-mono); font-size: var(--mn-text-sm); color: var(--mn-muted); }
+
+/* Tabs */
+.mn-tabs { display: flex; gap: var(--mn-space-5); border-bottom: 1px solid var(--mn-border); margin: 0 0 var(--mn-space-5); overflow-x: auto; }
+.mn-tab { display: inline-block; padding: 0 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--mn-muted); font: 500 var(--mn-text-md)/1.4 var(--mn-font); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.mn-tab:hover { color: var(--mn-text); }
+.mn-tab.is-current, .mn-tab[aria-selected=true] { border-bottom-color: var(--mn-accent); color: var(--mn-text); font-weight: 600; }
+.mn-tab:focus-visible { outline: none; box-shadow: var(--mn-ring); border-radius: 4px; }
+
+/* Side menus (builder list, portal menu) */
+.mn-menu { display: flex; flex-direction: column; gap: 2px; margin: 0 0 var(--mn-space-4); padding: 0; list-style: none; }
+.mn-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--mn-radius-sm); background: none; color: var(--mn-text-2); font: 500 var(--mn-text-md)/1.4 var(--mn-font); text-align: left; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+.mn-menu-item:hover { background: var(--mn-hover); color: var(--mn-text); }
+.mn-menu-item.is-current { background: var(--mn-accent-soft); color: var(--mn-accent-ink); font-weight: 600; }
+.mn-menu-item svg { width: 16px; height: 16px; flex: none; }
+.mn-menu-count { margin-left: auto; color: var(--mn-faint); font-size: var(--mn-text-xs); font-weight: 500; }
+
+/* Rows (fields, list items) */
+.mn-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--mn-border); border-radius: var(--mn-radius); background: var(--mn-surface); }
+.mn-row + .mn-row { margin-top: 10px; }
+.mn-row.is-current { border-color: color-mix(in srgb, var(--mn-accent) 35%, #fff); background: color-mix(in srgb, var(--mn-accent) 3%, #fff); }
+.mn-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mn-row-title { font-weight: 600; color: var(--mn-text); }
+.mn-handle { flex: none; color: #9ca3af; cursor: grab; }
+
+/* Notices and the small "Saved" message */
+.mn-notice { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: var(--mn-radius); background: var(--mn-hover); color: var(--mn-text-2); font-size: var(--mn-text-md); }
+.mn-notice-success { background: var(--mn-success-soft); color: var(--mn-success); font-weight: 500; }
+.mn-notice-warning { background: var(--mn-warning-soft); color: var(--mn-warning); }
+.mn-notice-error { background: var(--mn-danger-soft); color: var(--mn-danger); }
+.mn-notice svg { width: 18px; height: 18px; flex: none; }
+.mn-dirty { display: inline-flex; align-items: center; gap: 6px; color: var(--mn-warning); font-size: var(--mn-text-sm); font-weight: 500; }
+.mn-dirty::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f79009; }
+
+/* Pop-up menus ("…" on rows) and dialogs */
+.mn-popover { min-width: 180px; padding: 6px; border: 1px solid var(--mn-border); border-radius: var(--mn-radius); background: var(--mn-surface); box-shadow: var(--mn-shadow-pop); }
+.mn-popover-item { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; color: var(--mn-text-2); font: 400 var(--mn-text-md)/1.4 var(--mn-font); text-align: left; text-decoration: none; cursor: pointer; }
+.mn-popover-item:hover { background: var(--mn-hover); color: var(--mn-text); }
+.mn-popover-item.is-danger { color: var(--mn-danger); }
+.mn-dialog { width: min(640px, calc(100vw - 32px)); padding: var(--mn-space-5); border: 0; border-radius: 16px; background: var(--mn-surface); box-shadow: 0 24px 60px rgba(17, 24, 39, .25); color: var(--mn-text); }
+.mn-dialog::backdrop { background: rgba(17, 24, 39, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+	.mn-btn, .mn-input, .mn-select, .mn-textarea { transition: none; }
+}
