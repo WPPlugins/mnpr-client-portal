@@ -237,25 +237,41 @@ class MNPRCP_Form {
 	/**
 	 * Simple formatted-text editor (bold, italic, link, lists).
 	 *
-	 * The visible area is editable; a hidden textarea carries the HTML, which is
-	 * cleaned with wp_kses_post() when saved. Without JavaScript the textarea is shown.
+	 * The visible area is editable; a hidden textarea carries the HTML. The toolbar
+	 * only offers formatting the site's theme styles itself (bold, italic, lists and
+	 * links), and MNPRCP_Rich_Text keeps saved content to the same list. Without
+	 * JavaScript the textarea is shown.
 	 *
 	 * @param string $id    Element ID.
 	 * @param string $name  Input name.
 	 * @param string $value HTML.
 	 */
 	public static function rich_text( $id, $name, $value ) {
+		// Command => [ text or icon:name, label ]. A null entry adds a divider.
 		$buttons = array(
 			'bold'                => array( 'B', __( 'Bold', 'mnpr-client-portal' ) ),
 			'italic'              => array( 'I', __( 'Italic', 'mnpr-client-portal' ) ),
-			'createLink'          => array( '🔗', __( 'Link', 'mnpr-client-portal' ) ),
-			'insertUnorderedList' => array( '•', __( 'Bulleted list', 'mnpr-client-portal' ) ),
-			'insertOrderedList'   => array( '1.', __( 'Numbered list', 'mnpr-client-portal' ) ),
+			'sep1'                => null,
+			'insertUnorderedList' => array( 'icon:list', __( 'Bulleted list', 'mnpr-client-portal' ) ),
+			'insertOrderedList'   => array( 'icon:list-ol', __( 'Numbered list', 'mnpr-client-portal' ) ),
+			'sep2'                => null,
+			'createLink'          => array( 'icon:link', __( 'Add link', 'mnpr-client-portal' ) ),
+			'unlink'              => array( 'icon:unlink', __( 'Remove link', 'mnpr-client-portal' ) ),
 		);
 		echo '<div class="mp-rich" data-mp-rich>';
 		echo '<div class="mp-rich-bar" role="toolbar" aria-label="' . esc_attr__( 'Formatting', 'mnpr-client-portal' ) . '" hidden>';
 		foreach ( $buttons as $cmd => $b ) {
-			printf( '<button type="button" data-cmd="%1$s" title="%2$s" aria-label="%2$s">%3$s</button>', esc_attr( $cmd ), esc_attr( $b[1] ), esc_html( $b[0] ) );
+			if ( null === $b ) {
+				echo '<span class="mp-rich-sep" aria-hidden="true"></span>';
+				continue;
+			}
+			$face = 0 === strpos( $b[0], 'icon:' ) ? MNPRCP_Portal_View::icon( substr( $b[0], 5 ) ) : esc_html( $b[0] );
+			printf(
+				'<button type="button" data-cmd="%1$s" title="%2$s" aria-label="%2$s" aria-pressed="false">%3$s</button>',
+				esc_attr( $cmd ),
+				esc_attr( $b[1] ),
+				$face // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped text or static SVG.
+			);
 		}
 		echo '</div>';
 		echo '<div class="mp-rich-link" hidden>';

@@ -38,6 +38,91 @@
 		}
 	} );
 
+	/*
+	 * Clean pasted HTML down to what the toolbar can create: paragraphs, line
+	 * breaks, bold, italic, lists and links. Everything else (headings, fonts,
+	 * colours, sizes, images, tables, Word code) is removed, keeping the text.
+	 */
+	var BLOCKS = /^(P|DIV|H[1-6]|BLOCKQUOTE|PRE|TR|SECTION|ARTICLE|HEADER|FOOTER|ASIDE|FIGURE|FIGCAPTION|DT|DD|ADDRESS)$/;
+	var DROP = /^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IMG|PICTURE|VIDEO|AUDIO|IFRAME|OBJECT|EMBED|SVG|CANVAS|INPUT|BUTTON|SELECT|TEXTAREA|NOSCRIPT|TEMPLATE)$/;
+
+	function safeHref( href ) {
+		href = ( href || '' ).trim();
+		return /^(https?:|mailto:|tel:|\/|#)/i.test( href ) ? href : '';
+	}
+
+	function cleanNodes( from, to ) {
+		Array.prototype.forEach.call( from.childNodes, function ( node ) {
+			if ( 3 === node.nodeType ) {
+				to.appendChild( document.createTextNode( node.nodeValue.replace( /\s+/g, ' ' ) ) );
+				return;
+			}
+			if ( 1 !== node.nodeType ) {
+				return; // Comments, including Word's conditional code.
+			}
+			var tag = node.tagName.toUpperCase();
+			var style = ( node.getAttribute( 'style' ) || '' ).toLowerCase();
+			if ( DROP.test( tag ) || /mso-list:\s*ignore|display:\s*none/.test( style ) ) {
+				return; // Hidden bits and Word's own list bullets.
+			}
+			if ( node.tagName.indexOf( ':' ) > -1 ) {
+				cleanNodes( node, to ); // Word's o:p and similar tags: keep any text.
+				return;
+			}
+			var el = null;
+			var weight = ( style.match( /font-weight:\s*(\w+)/ ) || [] )[1];
+			var notBold = weight && ( 'normal' === weight || parseInt( weight, 10 ) < 600 );
+			if ( 'BR' === tag ) {
+				to.appendChild( document.createElement( 'br' ) );
+				return;
+			} else if ( 'UL' === tag || 'OL' === tag || 'LI' === tag ) {
+				el = document.createElement( tag.toLowerCase() );
+			} else if ( BLOCKS.test( tag ) ) {
+				el = document.createElement( 'p' );
+			} else if ( 'A' === tag && safeHref( node.getAttribute( 'href' ) ) ) {
+				el = document.createElement( 'a' );
+				el.setAttribute( 'href', safeHref( node.getAttribute( 'href' ) ) );
+			} else if ( ( 'B' === tag || 'STRONG' === tag ) && ! notBold ) {
+				el = document.createElement( 'strong' );
+			} else if ( 'I' === tag || 'EM' === tag ) {
+				el = document.createElement( 'em' );
+			} else if ( 'SPAN' === tag || 'FONT' === tag ) {
+				// Google Docs marks bold and italic with styles on spans.
+				if ( weight && ! notBold ) {
+					el = document.createElement( 'strong' );
+				} else if ( /font-style:\s*italic/.test( style ) ) {
+					el = document.createElement( 'em' );
+				}
+			}
+			if ( ! el ) {
+				cleanNodes( node, to ); // Keep the text, lose the tag.
+				return;
+			}
+			cleanNodes( node, el );
+			to.appendChild( el );
+		} );
+	}
+
+	function cleanPaste( html ) {
+		var doc = new DOMParser().parseFromString( html, 'text/html' );
+		var out = document.createElement( 'div' );
+		cleanNodes( doc.body, out );
+		// No paragraphs inside paragraphs or list items.
+		out.querySelectorAll( 'p p, li p' ).forEach( function ( p ) {
+			while ( p.firstChild ) {
+				p.parentNode.insertBefore( p.firstChild, p );
+			}
+			p.parentNode.removeChild( p );
+		} );
+		// Drop paragraphs and formatting left empty.
+		out.querySelectorAll( 'p, strong, em, a, li' ).forEach( function ( el ) {
+			if ( ! el.textContent.trim() && ! el.querySelector( 'br' ) ) {
+				el.parentNode.removeChild( el );
+			}
+		} );
+		return out.innerHTML.trim();
+	}
+
 	/* Rich text */
 	function initRich( root ) {
 		root.querySelectorAll( '[data-mp-rich]' ).forEach( function ( wrap ) {
@@ -64,12 +149,54 @@
 			area.addEventListener( 'input', sync );
 			area.addEventListener( 'blur', sync );
 			area.addEventListener( 'paste', function ( e ) {
-				// Paste as plain text so formatting from Word or websites doesn't come along.
-				if ( e.clipboardData ) {
-					e.preventDefault();
+				// Keep only what the toolbar can create, so pasted text matches the site.
+				if ( ! e.clipboardData ) {
+					return;
+				}
+				e.preventDefault();
+				var html = e.clipboardData.getData( 'text/html' );
+				var clean = html ? cleanPaste( html ) : '';
+				if ( clean ) {
+					document.execCommand( 'insertHTML', false, clean );
+				} else {
 					document.execCommand( 'insertText', false, e.clipboardData.getData( 'text/plain' ) );
 				}
+				sync();
 			} );
+
+			// Show which formatting is applied where the cursor is.
+			var inLink = function () {
+				var sel = window.getSelection();
+				var node = sel && sel.rangeCount ? sel.getRangeAt( 0 ).commonAncestorContainer : null;
+				var a = closest( node && 1 !== node.nodeType ? node.parentNode : node, 'a' );
+				return a && area.contains( a ) ? a : null;
+			};
+			var refresh = function () {
+				var sel = window.getSelection();
+				var inside = sel && sel.rangeCount && area.contains( sel.getRangeAt( 0 ).commonAncestorContainer );
+				bar.querySelectorAll( 'button[data-cmd]' ).forEach( function ( b ) {
+					var cmd = b.getAttribute( 'data-cmd' );
+					var on = false;
+					if ( inside ) {
+						if ( 'createLink' === cmd ) {
+							on = !! inLink();
+						} else if ( 'unlink' !== cmd ) {
+							try {
+								on = document.queryCommandState( cmd );
+							} catch ( err ) {}
+						}
+					}
+					if ( 'unlink' === cmd ) {
+						b.disabled = ! ( inside && inLink() );
+					} else {
+						b.classList.toggle( 'is-active', on );
+						b.setAttribute( 'aria-pressed', on ? 'true' : 'false' );
+					}
+				} );
+			};
+			document.addEventListener( 'selectionchange', refresh );
+			area.addEventListener( 'input', refresh );
+			refresh();
 			bar.addEventListener( 'mousedown', function ( e ) {
 				e.preventDefault(); // Keep the selection in the editor.
 			} );
@@ -89,8 +216,20 @@
 					linkInput.focus();
 					return;
 				}
+				if ( 'unlink' === cmd ) {
+					// Remove the whole link the cursor is in, even with nothing selected.
+					var a = inLink();
+					if ( a ) {
+						var range = document.createRange();
+						range.selectNodeContents( a );
+						var s = window.getSelection();
+						s.removeAllRanges();
+						s.addRange( range );
+					}
+				}
 				document.execCommand( cmd, false, null );
 				sync();
+				refresh();
 			} );
 
 			var linkBar = wrap.querySelector( '.mp-rich-link' );

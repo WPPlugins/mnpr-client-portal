@@ -4,7 +4,7 @@ Tags: client portal, frontend editing, custom fields, front end, agency
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,14 @@ Yes. All text can be translated, and a translation template is included in the l
 
 == Changelog ==
 
+= 1.3.0 =
+* New: a redesigned portal dashboard. Content is grouped into clear sections, each card shows how many items there are with a quick Add link, and there's a Recently updated list and a View website button. Site details has its own Settings row.
+* New: the dashboard can show notices that need the client's attention, such as orders waiting to be posted.
+* New: a Remove link button in the editor. Toolbar buttons now show which formatting is applied, and the toolbar stays in view on long text.
+* Improved: pasting from Word, Google Docs or a web page keeps paragraphs, bold, italic, lists and links, and removes everything else (headings, fonts, colours, sizes, images and tables), so pasted text matches the site.
+* Improved: formatted text saved in the portal is limited to what the editor toolbar can create. Formatting a developer has already added to an item, such as a heading, is kept. Saving in wp-admin is unchanged.
+* New: developer filters `mnprcp_dashboard_items`, `mnprcp_dashboard_groups`, `mnprcp_dashboard_group`, `mnprcp_dashboard_attention` and `mnprcp_rich_text_allowed_html`. The `mnprcp_dashboard_cards` action still works.
+
 = 1.2.1 =
 * New: Client Portal → Go Pro, a short page about the Pro add-on. It's hidden once Pro is active, and the mnprcp_show_go_pro filter hides it on client sites.
 * Fixed: the update-appearance and update-coming-soon abilities now accept a call with no settings.
@@ -154,6 +162,9 @@ Yes. All text can be translated, and a translation template is included in the l
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+A redesigned dashboard and a tidier editor, with cleaner pasting from Word and Google Docs.
 
 = 1.2.1 =
 Adds a Go Pro page to the Client Portal menu and a small fix for AI agents.

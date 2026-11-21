@@ -117,7 +117,11 @@ class MNPRCP_Portal_Content {
 		}
 
 		if ( MNPRCP_Portal::is_post() ) {
-			$result = self::handle_save( $section, $post, $fields );
+			try {
+				$result = self::handle_save( $section, $post, $fields );
+			} finally {
+				MNPRCP_Rich_Text::stop();
+			}
 			if ( isset( $result['redirect'] ) ) {
 				MNPRCP_Portal::redirect( $section['key'], array( 'saved' => $result['redirect'] ) );
 			}
@@ -163,6 +167,9 @@ class MNPRCP_Portal_Content {
 			MNPRCP_Values::allow_media( get_post_thumbnail_id( $post ) );
 		}
 
+		// Formatted text keeps to what the toolbar can create, plus anything this item already uses.
+		MNPRCP_Rich_Text::start( $post ? array( $post->post_content, $current ) : array() );
+
 		$errors   = array();
 		$nonce_ok = isset( $_POST['_mnprcp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_mnprcp_nonce'] ) ), 'mnprcp_edit_' . $section['key'] . '_' . ( $post ? $post->ID : 0 ) );
 
@@ -173,7 +180,7 @@ class MNPRCP_Portal_Content {
 
 		$core = array(
 			'title'     => isset( $raw_core['title'] ) ? sanitize_text_field( $raw_core['title'] ) : '',
-			'content'   => isset( $raw_core['content'] ) ? wp_kses_post( $raw_core['content'] ) : '',
+			'content'   => isset( $raw_core['content'] ) ? MNPRCP_Rich_Text::clean( $raw_core['content'] ) : '',
 			'thumbnail' => isset( $raw_core['thumbnail'] ) ? (string) absint( $raw_core['thumbnail'] ) : '',
 			'status'    => isset( $raw_core['status'] ) && 'draft' === $raw_core['status'] ? 'draft' : 'publish',
 		);
@@ -356,14 +363,21 @@ class MNPRCP_Portal_Content {
 				$files = isset( $_FILES['mnprcp_files'] ) ? MNPRCP_Uploads::tree( $_FILES['mnprcp_files'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 				MNPRCP_Uploads::merge( $fields, $input, $files, 0, $errors );
 
-				$prepared = MNPRCP_Values::prepare( $fields, $input );
-				foreach ( $prepared['errors'] as $name => $msgs ) {
-					$errors[ $name ] = array_merge( isset( $errors[ $name ] ) ? $errors[ $name ] : array(), $msgs );
-				}
-				$values = $prepared['values'];
+				MNPRCP_Rich_Text::start( $values );
+				try {
+					$prepared = MNPRCP_Values::prepare( $fields, $input );
+					foreach ( $prepared['errors'] as $name => $msgs ) {
+						$errors[ $name ] = array_merge( isset( $errors[ $name ] ) ? $errors[ $name ] : array(), $msgs );
+					}
+					$values = $prepared['values'];
 
+					if ( ! $errors ) {
+						MNPRCP_Values::save_site( $prepared['values'] );
+					}
+				} finally {
+					MNPRCP_Rich_Text::stop();
+				}
 				if ( ! $errors ) {
-					MNPRCP_Values::save_site( $prepared['values'] );
 					MNPRCP_Portal::redirect( 'site-details', array( 'saved' => 'updated' ) );
 				}
 			}

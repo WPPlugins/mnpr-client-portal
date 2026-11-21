@@ -20,7 +20,7 @@ class MNPRCP_Field_Rich_Text extends MNPRCP_Field_Type {
 		return __( 'Rich text', 'mnpr-client-portal' );
 	}
 	public function sanitize( $value, array $field ) {
-		return is_scalar( $value ) ? wp_kses_post( (string) $value ) : '';
+		return is_scalar( $value ) ? MNPRCP_Rich_Text::clean( (string) $value ) : '';
 	}
 	public function is_empty( $value ) {
 		return '' === trim( wp_strip_all_tags( (string) $value ) );
