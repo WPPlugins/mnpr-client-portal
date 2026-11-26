@@ -75,7 +75,7 @@ foreach ( MNPRCP_Config::get()['pages'] as $mnprcp_page ) {
 	);
 }
 
-if ( MNPRCP_Config::get()['site_details']['fields'] ) {
+if ( MNPRCP_Roles::can_manage_site_details() ) {
 	$mnprcp_items[] = array(
 		'key'        => 'site-details',
 		'group'      => 'settings',
@@ -242,6 +242,16 @@ foreach ( $mnprcp_groups as $mnprcp_group_key => $mnprcp_group_label ) :
 		</div>
 	</section>
 <?php endforeach; ?>
+
+<?php
+/**
+ * Print a section on the portal dashboard, after the groups of cards and
+ * before Settings (Pro shows upcoming events here).
+ *
+ * @since 1.4.1
+ */
+do_action( 'mnprcp_dashboard_after_groups' );
+?>
 
 <?php if ( has_action( 'mnprcp_dashboard_cards' ) ) : ?>
 	<div class="mp-cards mp-dash-legacy">

@@ -108,6 +108,27 @@ class MNPRCP_Roles {
 	}
 
 	/**
+	 * Whether the current user may edit Business details in the portal.
+	 *
+	 * @since 1.4.1
+	 *
+	 * @return bool
+	 */
+	public static function can_manage_site_details() {
+		if ( ! self::can_use_portal() || ! MNPRCP_Config::get()['site_details']['fields'] ) {
+			return false;
+		}
+		/**
+		 * Filters whether the current user may edit Business details in the portal.
+		 *
+		 * @since 1.4.1
+		 *
+		 * @param bool $allowed Whether allowed.
+		 */
+		return (bool) apply_filters( 'mnprcp_can_manage_site_details', true );
+	}
+
+	/**
 	 * Whether the current user only sees their own entries in a section.
 	 *
 	 * Site administrators always see everything.

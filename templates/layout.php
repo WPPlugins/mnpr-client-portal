@@ -72,7 +72,7 @@ $mnprcp_user    = wp_get_current_user();
 
 				$mnprcp_links[ $mnprcp_g ][] = array( MNPRCP_Portal::url( $mnprcp_section['key'] ), $mnprcp_section['icon'], $mnprcp_section['label'], 'section-' . $mnprcp_section['key'] );
 			}
-			if ( MNPRCP_Config::get()['site_details']['fields'] ) {
+			if ( MNPRCP_Roles::can_manage_site_details() ) {
 				$mnprcp_links['settings'][] = array( MNPRCP_Portal::url( 'site-details' ), 'home', MNPRCP_Config::get()['site_details']['label'], 'site-details' );
 			}
 

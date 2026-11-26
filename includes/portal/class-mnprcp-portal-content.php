@@ -402,7 +402,7 @@ class MNPRCP_Portal_Content {
 	public static function site_details() {
 		$config = MNPRCP_Config::get();
 		$fields = $config['site_details']['fields'];
-		if ( ! $fields ) {
+		if ( ! $fields || ! MNPRCP_Roles::can_manage_site_details() ) {
 			MNPRCP_Portal_View::render( 'not-found', array( 'title' => __( 'Page not found', 'mnpr-client-portal' ) ), 404 );
 		}
 

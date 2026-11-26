@@ -502,6 +502,7 @@ class MNPRCP_Admin_Setup {
 			$result = MNPRCP_Config::save( $config );
 			if ( $result['saved'] ) {
 				delete_transient( self::draft_key() );
+				MNPRCP_Presets::applied( $id, $preset );
 				delete_transient( self::draft_key() . '_focus' );
 				MNPRCP_Admin::flash( 'success', __( 'Changes saved.', 'mnpr-client-portal' ) );
 			} else {

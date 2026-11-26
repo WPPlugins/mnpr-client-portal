@@ -2,9 +2,9 @@
 Contributors: mnprweb
 Tags: client portal, frontend editing, custom fields, front end, agency
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,11 @@ Yes. All text can be translated, and a translation template is included in the l
 8. Upcoming events on the website, shown as cards with the Client Portal list block.
 
 == Changelog ==
+
+= 1.4.1 =
+* For developers: a new `mnprcp_can_manage_site_details` filter decides who can edit Business details in the portal. MNPR Client Portal Pro uses it so Events only logins don't see Business details.
+* For developers: a new `mnprcp_preset_applied` action fires after a preset is applied, so add-ons can set up anything else it needs.
+* For developers: a new `mnprcp_dashboard_after_groups` action prints a section on the portal dashboard, after the groups of cards.
 
 = 1.4.0 =
 * New: Pages, for content that appears once, such as the About page text or a home page intro. Each page has its own form in the portal, and its fields show on the site with the new `[mnprcp_page]` shortcode or `mnprcp_the_page_field()`.

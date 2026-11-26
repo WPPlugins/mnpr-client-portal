@@ -723,7 +723,11 @@ class MNPRCP_Abilities {
 		if ( ! self::is_blank( MNPRCP_Config::stored() ) && empty( $input['confirm'] ) ) {
 			return self::needs_confirm( 'This replaces the current setup (content is kept).' );
 		}
-		return self::save_config( $preset['config'] );
+		$result = self::save_config( $preset['config'] );
+		if ( ! is_wp_error( $result ) ) {
+			MNPRCP_Presets::applied( (string) $input['preset'], $preset );
+		}
+		return $result;
 	}
 
 	/**

@@ -47,6 +47,28 @@ class MNPRCP_Presets {
 	}
 
 	/**
+	 * Tell add-ons a preset has just been applied (its setup is already saved).
+	 *
+	 * @since 1.4.1
+	 *
+	 * @param string $id     Preset ID.
+	 * @param array  $preset Preset (label, description, config).
+	 */
+	public static function applied( $id, array $preset ) {
+		/**
+		 * Fires after a preset has been applied and its setup saved, from the
+		 * Content screen or by an AI agent. Add-ons can set up anything else
+		 * the preset needs.
+		 *
+		 * @since 1.4.1
+		 *
+		 * @param string $id     Preset ID.
+		 * @param array  $preset Preset (label, description, config).
+		 */
+		do_action( 'mnprcp_preset_applied', $id, $preset );
+	}
+
+	/**
 	 * Presets grouped for display, starters first.
 	 *
 	 * Add-ons can set a 'group' label on their presets (e.g. "Industry presets");
