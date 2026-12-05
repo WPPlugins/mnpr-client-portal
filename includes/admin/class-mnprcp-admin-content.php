@@ -71,7 +71,7 @@ class MNPRCP_Admin_Content {
 	 */
 	private static function values( array $target ) {
 		$values = array();
-		foreach ( $target['fields'] as $field ) {
+		foreach ( MNPRCP_Values::with_companions( $target['fields'] ) as $field ) {
 			$values[ $field['name'] ] = $target['page'] ? MNPRCP_Values::get_page( $target['page'], $field ) : MNPRCP_Values::get_site( $field );
 		}
 		return $values;
@@ -135,12 +135,19 @@ class MNPRCP_Admin_Content {
 					<p class="mn-head-desc"><?php esc_html_e( 'This is the same form your client sees in the portal. Anything you save shows on the site straight away.', 'mnpr-client-portal' ); ?></p>
 				</div>
 				<div class="mn-head-actions">
+					<a class="mn-btn mn-btn-ghost" href="<?php echo esc_url( trailingslashit( $target['portal'] ) . 'history/' ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'History', 'mnpr-client-portal' ); ?> <span class="dashicons dashicons-external" aria-hidden="true"></span></a>
 					<a class="mn-btn mn-btn-ghost" href="<?php echo esc_url( $target['portal'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Open in the portal', 'mnpr-client-portal' ); ?> <span class="dashicons dashicons-external" aria-hidden="true"></span></a>
 					<button type="submit" form="mnprcp-content-form" class="mn-btn mn-btn-primary"><?php esc_html_e( 'Save changes', 'mnpr-client-portal' ); ?></button>
 				</div>
 			</div>
 			<hr class="wp-header-end">
 			<?php MNPRCP_Admin::show_flash(); ?>
+			<?php if ( MNPRCP_Drafts::get( $target['page'] ? 'page' : 'site', $target['page'] ? $target['page']['key'] : 'site' ) ) : ?>
+				<div class="mn-notice mn-notice-warning">
+					<p><?php esc_html_e( 'There are unpublished changes (a draft) for this in the portal. This form shows what\'s live. Saving here changes what\'s live and leaves the draft as it is, so publishing the draft later would replace what you save here.', 'mnpr-client-portal' ); ?>
+					<a href="<?php echo esc_url( $target['portal'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'See the draft in the portal', 'mnpr-client-portal' ); ?></a></p>
+				</div>
+			<?php endif; ?>
 			<?php if ( ! $target['fields'] ) : ?>
 				<div class="mn-card">
 					<p><?php esc_html_e( 'There are no fields to fill in yet. Add some on the Fields tab first.', 'mnpr-client-portal' ); ?></p>

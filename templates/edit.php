@@ -18,6 +18,9 @@ $mnprcp_core    = $d['core'];
 	<h1><?php echo esc_html( $d['title'] ); ?></h1>
 </div>
 
+<?php if ( ! empty( $d['notice'] ) ) : ?>
+	<div class="mp-alert mp-alert-success mp-toast" role="status"><?php echo esc_html( $d['notice'] ); ?></div>
+<?php endif; ?>
 <?php if ( $mnprcp_errors ) : ?>
 	<div class="mp-alert mp-alert-error" role="alert">
 		<?php echo esc_html( isset( $mnprcp_errors['_form'] ) ? implode( ' ', $mnprcp_errors['_form'] ) : __( 'Nothing was saved yet. Please check the highlighted fields.', 'mnpr-client-portal' ) ); ?>
@@ -42,6 +45,11 @@ $mnprcp_labels = array_merge(
 	),
 	(array) apply_filters( 'mnprcp_edit_labels', array(), $mnprcp_section )
 );
+?>
+<?php
+if ( ! empty( $d['draft'] ) ) {
+	MNPRCP_Drafts::banner( $d['draft'], 'post', (string) $d['post']->ID, $d['action'], $d['nonce'] );
+}
 ?>
 <form method="post" action="<?php echo esc_url( $d['action'] ); ?>" enctype="multipart/form-data" class="mp-form" data-mp-form novalidate>
 	<?php MNPRCP_Portal_View::nonce( $d['nonce'] ); ?>
@@ -102,18 +110,41 @@ $mnprcp_labels = array_merge(
 
 	<aside class="mp-edit-side">
 		<div class="mp-card mp-publish">
-			<input type="hidden" name="mnprcp_core[status]" value="draft">
-			<label class="mp-switch" for="mp-core-status">
-				<input type="checkbox" id="mp-core-status" name="mnprcp_core[status]" value="publish"<?php checked( 'publish', $mnprcp_core['status'] ); ?>>
-				<span class="mp-switch-track" aria-hidden="true"></span>
-				<span class="mp-switch-label"><?php echo esc_html( $mnprcp_labels['status'] ); ?></span>
-			</label>
-			<p class="mp-help"><?php echo esc_html( $mnprcp_labels['status_help'] ); ?></p>
+			<?php $mnprcp_waiting = ! empty( $d['approval'] ) && empty( $d['drafts'] ); ?>
+			<?php if ( $mnprcp_waiting ) : ?>
+				<?php if ( $d['post'] && 'pending' === $d['post']->post_status ) : ?>
+					<p class="mp-approval-state"><span class="mn-tag mn-tag-changes"><?php esc_html_e( 'Waiting for approval', 'mnpr-client-portal' ); ?></span></p>
+				<?php endif; ?>
+				<p class="mp-help"><?php esc_html_e( 'This list needs approval: it goes on the website once it\'s been approved.', 'mnpr-client-portal' ); ?></p>
+			<?php else : ?>
+				<input type="hidden" name="mnprcp_core[status]" value="draft">
+				<label class="mp-switch" for="mp-core-status">
+					<input type="checkbox" id="mp-core-status" name="mnprcp_core[status]" value="publish"<?php checked( 'publish', $mnprcp_core['status'] ); ?>>
+					<span class="mp-switch-track" aria-hidden="true"></span>
+					<span class="mp-switch-label"><?php echo esc_html( $mnprcp_labels['status'] ); ?></span>
+				</label>
+				<p class="mp-help"><?php echo esc_html( $mnprcp_labels['status_help'] ); ?></p>
+			<?php endif; ?>
 
 			<div class="mp-edit-save">
-				<button type="submit" class="mp-btn mp-btn-primary"><?php echo $d['post'] ? esc_html__( 'Save changes', 'mnpr-client-portal' ) : esc_html__( 'Add', 'mnpr-client-portal' ); ?></button>
+				<?php if ( ! empty( $d['drafts'] ) && ! empty( $d['approval'] ) ) : ?>
+					<button type="submit" name="mnprcp_draft" value="submit" class="mp-btn mp-btn-primary"><?php esc_html_e( 'Send for approval', 'mnpr-client-portal' ); ?></button>
+					<button type="submit" name="mnprcp_draft" value="save" class="mp-btn"><?php esc_html_e( 'Save as draft', 'mnpr-client-portal' ); ?></button>
+				<?php elseif ( ! empty( $d['drafts'] ) ) : ?>
+					<button type="submit" class="mp-btn mp-btn-primary"><?php esc_html_e( 'Publish changes', 'mnpr-client-portal' ); ?></button>
+					<button type="submit" name="mnprcp_draft" value="save" class="mp-btn"><?php esc_html_e( 'Save as draft', 'mnpr-client-portal' ); ?></button>
+				<?php elseif ( $mnprcp_waiting ) : ?>
+					<button type="submit" class="mp-btn mp-btn-primary"><?php esc_html_e( 'Send for approval', 'mnpr-client-portal' ); ?></button>
+				<?php else : ?>
+					<button type="submit" class="mp-btn mp-btn-primary"><?php echo $d['post'] ? esc_html__( 'Save changes', 'mnpr-client-portal' ) : esc_html__( 'Add', 'mnpr-client-portal' ); ?></button>
+				<?php endif; ?>
 				<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] ) ); ?>" class="mp-btn"><?php esc_html_e( 'Cancel', 'mnpr-client-portal' ); ?></a>
 			</div>
+			<?php if ( ! empty( $d['drafts'] ) && ! empty( $d['approval'] ) ) : ?>
+				<p class="mp-help mp-draft-help"><?php esc_html_e( 'This is live on the website. Changes here need approval before they go live; visitors keep seeing the live version until then.', 'mnpr-client-portal' ); ?></p>
+			<?php elseif ( ! empty( $d['drafts'] ) ) : ?>
+				<p class="mp-help mp-draft-help"><?php esc_html_e( 'This is live on the website. Save as draft keeps your changes hidden from visitors until you publish them, and lets you preview them first.', 'mnpr-client-portal' ); ?></p>
+			<?php endif; ?>
 
 			<?php if ( $d['post'] ) : ?>
 				<p class="mp-edit-updated">
@@ -126,10 +157,25 @@ $mnprcp_labels = array_merge(
 					<?php if ( 'publish' === $d['post']->post_status && $mnprcp_section['public'] ) : ?>
 						<a href="<?php echo esc_url( get_permalink( $d['post'] ) ); ?>" class="mp-link" target="_blank" rel="noopener"><?php echo MNPRCP_Portal_View::icon( 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?> <?php esc_html_e( 'View on website', 'mnpr-client-portal' ); ?></a>
 					<?php endif; ?>
-					<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $d['post']->ID . '/delete' ) ); ?>" class="mp-link mp-link-danger"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
+					<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $d['post']->ID . '/history' ) ); ?>" class="mp-link"><?php echo MNPRCP_Portal_View::icon( 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?> <?php esc_html_e( 'History', 'mnpr-client-portal' ); ?></a>
+					<?php if ( ! empty( $d['deletable'] ) ) : ?>
+						<a href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $d['post']->ID . '/delete' ) ); ?>" class="mp-link mp-link-danger"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
+					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 		</div>
+		<?php
+		/**
+		 * Print more in the side column of the edit form, under the save
+		 * buttons (Pro shows Approve and Send back here for entries waiting).
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param WP_Post|null $post    The entry (null when adding).
+		 * @param array        $section Section definition.
+		 */
+		do_action( 'mnprcp_edit_side_after', $d['post'], $mnprcp_section );
+		?>
 	</aside>
 	</div>
 </form>

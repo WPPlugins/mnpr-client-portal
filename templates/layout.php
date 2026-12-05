@@ -110,6 +110,7 @@ $mnprcp_user    = wp_get_current_user();
 		</nav>
 		<div class="mp-sidebar-foot">
 			<?php do_action( 'mnprcp_portal_sidebar_foot', $d ); ?>
+			<?php MNPRCP_View_As::nav_link( $mnprcp_current ); ?>
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener">
 				<?php echo MNPRCP_Portal_View::icon( 'external' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 				<span><?php esc_html_e( 'View website', 'mnpr-client-portal' ); ?></span>
@@ -138,6 +139,7 @@ $mnprcp_user    = wp_get_current_user();
 			<span class="mp-topbar-name"><?php echo esc_html( MNPRCP_Settings::portal_name() ); ?></span>
 			<span class="mp-topbar-user"><?php echo esc_html( $mnprcp_user->display_name ); ?></span>
 		</header>
+		<?php MNPRCP_View_As::bar(); ?>
 		<main class="mp-main" id="mp-main">
 			<?php MNPRCP_Portal_View::part( $d['screen'], $d ); ?>
 		</main>

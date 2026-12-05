@@ -190,7 +190,7 @@ class MNPRCP_Admin_Tools {
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="mnprcp_save_tools">
 				<?php wp_nonce_field( 'mnprcp_save_tools' ); ?>
-				<label><input type="checkbox" name="delete_data" value="1"<?php checked( (bool) get_option( 'mnprcp_delete_data_on_uninstall' ) ); ?>> <?php esc_html_e( 'Also delete the portal setup, appearance settings, page content and Business details', 'mnpr-client-portal' ); ?></label>
+				<label><input type="checkbox" name="delete_data" value="1"<?php checked( (bool) get_option( 'mnprcp_delete_data_on_uninstall' ) ); ?>> <?php esc_html_e( 'Also delete the portal setup, appearance settings, page content, Business details and version history', 'mnpr-client-portal' ); ?></label>
 				<p class="description"><?php esc_html_e( 'Items added to lists (events, services and so on) are never deleted.', 'mnpr-client-portal' ); ?></p>
 				<?php submit_button( __( 'Save', 'mnpr-client-portal' ), 'secondary', 'submit', false ); ?>
 			</form>

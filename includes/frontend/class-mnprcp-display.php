@@ -17,21 +17,59 @@ if ( ! defined( 'ABSPATH' ) ) {
 class MNPRCP_Display {
 
 	/**
-	 * Format a value as HTML.
+	 * Field types a display format (such as "Doors %value%") can wrap: ones
+	 * shown as a short piece of text.
+	 *
+	 * @since 1.5.0
+	 */
+	const FORMAT_TYPES = array( 'text', 'phone', 'number', 'email', 'url', 'select', 'radio', 'checkbox', 'toggle', 'date', 'datetime', 'time' );
+
+	/**
+	 * Format a value as HTML for the website.
+	 *
+	 * A field's display format (since 1.5.0) wraps the value in wording, such
+	 * as "Doors %value%"; its "If empty, show" text is shown when there's no
+	 * value. Pass plain => true to show the value on its own.
 	 *
 	 * @param array $field Field definition.
 	 * @param mixed $value Stored value.
-	 * @param array $args  Options: size (image size), link (bool).
-	 * @return string Safe HTML ('' when empty).
+	 * @param array $args  Options: size (image size), link (bool), plain (bool, since 1.5.0),
+	 *                     and for images mobile (attachment ID) and focus ("37% 20%") (since 1.5.0).
+	 * @return string Safe HTML ('' when empty and there's no "If empty, show" text).
 	 */
 	public static function format( array $field, $value, array $args = array() ) {
-		$args = wp_parse_args(
+		$args  = wp_parse_args(
 			$args,
 			array(
-				'size' => 'large',
-				'link' => true,
+				'size'   => 'large',
+				'link'   => true,
+				'plain'  => false,
+				'mobile' => 0,
+				'focus'  => '',
 			)
 		);
+		$html  = self::format_value( $field, $value, $args );
+		$plain = ! empty( $args['plain'] );
+
+		if ( '' === $html ) {
+			return ! $plain && isset( $field['empty_text'] ) && '' !== $field['empty_text'] ? '<span class="mnprcp-empty">' . esc_html( $field['empty_text'] ) . '</span>' : '';
+		}
+		if ( ! $plain && ! empty( $field['format'] ) && false !== strpos( $field['format'], '%value%' ) && in_array( $field['type'], self::FORMAT_TYPES, true ) ) {
+			$parts = explode( '%value%', $field['format'], 2 );
+			$html  = esc_html( $parts[0] ) . $html . esc_html( $parts[1] );
+		}
+		return $html;
+	}
+
+	/**
+	 * The value itself as HTML.
+	 *
+	 * @param array $field Field definition.
+	 * @param mixed $value Stored value.
+	 * @param array $args  Options.
+	 * @return string Safe HTML ('' when empty).
+	 */
+	private static function format_value( array $field, $value, array $args ) {
 		$type = MNPRCP_Field_Types::get( $field['type'] );
 		if ( ! $type || ( $type->is_empty( $value ) && 'toggle' !== $field['type'] ) ) {
 			return '';
@@ -86,7 +124,7 @@ class MNPRCP_Display {
 				return esc_html( $ts ? date_i18n( get_option( 'time_format' ), $ts ) : $value );
 
 			case 'image':
-				return wp_get_attachment_image( (int) $value, $args['size'], false, array( 'class' => 'mnprcp-image' ) );
+				return self::image( (int) $value, $args );
 
 			case 'file':
 				$url = wp_get_attachment_url( (int) $value );
@@ -108,10 +146,10 @@ class MNPRCP_Display {
 				return $embed ? '<div class="mnprcp-video">' . $embed . '</div>' : '<a href="' . esc_url( $value ) . '" target="_blank" rel="noopener">' . esc_html( $value ) . '</a>';
 
 			case 'group':
-				return self::definition_list( $field['sub_fields'], (array) $value, $args );
+				return self::definition_list( $field['sub_fields'], (array) $value, array_diff_key( $args, array( 'extras' => 1 ) ) );
 
 			case 'repeater':
-				return self::table( $field, (array) $value, $args );
+				return self::table( $field, (array) $value, array_diff_key( $args, array( 'extras' => 1 ) ) );
 		}
 
 		/**
@@ -123,6 +161,54 @@ class MNPRCP_Display {
 		 * @param array  $args  Display options.
 		 */
 		return (string) apply_filters( 'mnprcp_format_' . $field['type'], '', $field, $value, $args );
+	}
+
+	/**
+	 * An image, with its focus point and phone version when it has them (since 1.5.0).
+	 *
+	 * @param int   $id   Attachment ID.
+	 * @param array $args Options: size, mobile, focus.
+	 * @return string
+	 */
+	private static function image( $id, array $args ) {
+		$attr  = array( 'class' => 'mnprcp-image' );
+		$focus = MNPRCP_Values::clean_focus( (string) $args['focus'] );
+		if ( '' !== $focus ) {
+			// Wherever the design crops the image (object-fit: cover), the important part stays in view.
+			$attr['style'] = 'object-position:' . $focus;
+		}
+		$img    = wp_get_attachment_image( $id, $args['size'], false, $attr );
+		$mobile = absint( $args['mobile'] );
+		if ( ! $img || ! $mobile || $mobile === $id || ! wp_attachment_is_image( $mobile ) ) {
+			return $img;
+		}
+		$srcset = wp_get_attachment_image_srcset( $mobile, $args['size'] );
+		if ( ! $srcset ) {
+			$srcset = (string) wp_get_attachment_image_url( $mobile, $args['size'] );
+		}
+		if ( '' === $srcset ) {
+			return $img;
+		}
+		self::enqueue_style();
+		return '<picture class="mnprcp-picture mnprcp-has-mobile"><source media="' . esc_attr( self::mobile_media() ) . '" srcset="' . esc_attr( $srcset ) . '" sizes="100vw">' . $img . '</picture>';
+	}
+
+	/**
+	 * The screens that get an image's mobile version.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return string Media query.
+	 */
+	public static function mobile_media() {
+		/**
+		 * Filters the screens that show an image's mobile version (phones by default).
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param string $media Media query.
+		 */
+		return (string) apply_filters( 'mnprcp_mobile_media', '(max-width: 767px)' );
 	}
 
 	/**
@@ -155,7 +241,11 @@ class MNPRCP_Display {
 	public static function definition_list( array $fields, array $values, array $args = array() ) {
 		$rows = '';
 		foreach ( $fields as $sub ) {
-			$html = self::format( $sub, isset( $values[ $sub['name'] ] ) ? $values[ $sub['name'] ] : '', $args );
+			$sub_args = $args;
+			if ( isset( $args['extras'][ $sub['name'] ] ) ) {
+				$sub_args = array_merge( $args, $args['extras'][ $sub['name'] ] );
+			}
+			$html = self::format( $sub, isset( $values[ $sub['name'] ] ) ? $values[ $sub['name'] ] : '', $sub_args );
 			if ( '' !== $html ) {
 				$rows .= '<div class="mnprcp-dl-row mnprcp-f-' . esc_attr( $sub['name'] ) . '"><dt>' . esc_html( $sub['label'] ) . '</dt><dd>' . $html . '</dd></div>';
 			}
@@ -242,10 +332,17 @@ class MNPRCP_Display {
 			}
 		}
 		$values = array();
+		$extras = array();
+		$get    = static function ( $f ) use ( $post_id ) {
+			return MNPRCP_Values::get_post( $post_id, $f );
+		};
 		foreach ( $fields as $f ) {
 			$values[ $f['name'] ] = MNPRCP_Values::get_post( $post_id, $f );
+			if ( 'image' === $f['type'] ) {
+				$extras[ $f['name'] ] = MNPRCP_Values::image_extras( $f, $get );
+			}
 		}
-		return self::definition_list( $fields, $values, $args );
+		return self::definition_list( $fields, $values, array_merge( $args, array( 'extras' => $extras ) ) );
 	}
 
 	/**
@@ -253,5 +350,11 @@ class MNPRCP_Display {
 	 */
 	public static function enqueue_style() {
 		wp_enqueue_style( 'mnprcp-frontend', MNPRCP_URL . 'assets/frontend.css', array(), MNPRCP_Plugin::asset_version( 'frontend.css' ) );
+		static $added = false;
+		if ( ! $added ) {
+			// A mobile version has its own framing, so the main image's focus point isn't used on it.
+			wp_add_inline_style( 'mnprcp-frontend', '@media ' . wp_strip_all_tags( self::mobile_media() ) . '{.mnprcp-has-mobile .mnprcp-image{object-position:50% 50% !important}}' );
+			$added = true;
+		}
 	}
 }

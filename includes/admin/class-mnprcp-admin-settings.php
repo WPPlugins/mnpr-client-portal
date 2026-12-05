@@ -66,6 +66,11 @@ class MNPRCP_Admin_Settings {
 			<p class="mnprcp-lead"><?php esc_html_e( 'How the portal looks to your clients, and who can log in to it.', 'mnpr-client-portal' ); ?></p>
 			<?php self::appearance_form(); ?>
 			<?php self::access_form(); ?>
+			<div class="mn-card mnprcp-portal-card" id="view-as">
+				<h2 class="mnprcp-card-title"><?php esc_html_e( 'See the portal as a client', 'mnpr-client-portal' ); ?></h2>
+				<p class="description"><?php esc_html_e( 'Check what one of your clients sees when they log in: their menu, their pages and lists, and only their own entries where a list is set that way. It\'s look-only, so nothing can be changed while you look, and you stay logged in as yourself. You can also start it from a client\'s row on the Users screen.', 'mnpr-client-portal' ); ?></p>
+				<p><a class="mn-btn mn-btn-outline mn-btn-sm" href="<?php echo esc_url( MNPRCP_Portal::url( 'view-as' ) ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Choose a client', 'mnpr-client-portal' ); ?> <span class="dashicons dashicons-external" aria-hidden="true"></span></a></p>
+			</div>
 			<?php
 			/**
 			 * Print a card at the end of the Portal screen (Pro adds White label here).

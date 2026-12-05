@@ -140,12 +140,26 @@ class MNPRCP_Portal {
 		if ( 'account' === $first ) {
 			MNPRCP_Portal_Auth::account();
 		}
+		if ( 'preview' === $first ) {
+			MNPRCP_Preview::route( $parts );
+		}
+		if ( 'view-as' === $first ) {
+			MNPRCP_View_As::route( $parts );
+		}
 		if ( 'site-details' === $first ) {
+			if ( isset( $parts[1] ) && 'history' === $parts[1] && ! isset( $parts[2] ) ) {
+				MNPRCP_Portal_History::site();
+			}
 			MNPRCP_Portal_Content::site_details();
 		}
 		$page = MNPRCP_Config::page( $first );
-		if ( $page && ! isset( $parts[1] ) && MNPRCP_Roles::can_manage_page( $page ) ) {
-			MNPRCP_Portal_Content::page( $page );
+		if ( $page && MNPRCP_Roles::can_manage_page( $page ) ) {
+			if ( ! isset( $parts[1] ) ) {
+				MNPRCP_Portal_Content::page( $page );
+			}
+			if ( 'history' === $parts[1] && ! isset( $parts[2] ) ) {
+				MNPRCP_Portal_History::page( $page );
+			}
 		}
 
 		/**
@@ -175,6 +189,9 @@ class MNPRCP_Portal {
 			}
 			if ( ctype_digit( $second ) && 'delete' === $third ) {
 				MNPRCP_Portal_Content::delete( $section, (int) $second );
+			}
+			if ( ctype_digit( $second ) && 'history' === $third ) {
+				MNPRCP_Portal_History::post( $section, (int) $second );
 			}
 		}
 

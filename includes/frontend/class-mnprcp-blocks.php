@@ -109,7 +109,15 @@ class MNPRCP_Blocks {
 						'type'    => 'string',
 						'default' => '',
 					),
+					'page'   => array(
+						'type'    => 'string',
+						'default' => '',
+					),
 					'label'  => array(
+						'type'    => 'boolean',
+						'default' => false,
+					),
+					'plain'  => array(
 						'type'    => 'boolean',
 						'default' => false,
 					),
@@ -157,13 +165,24 @@ class MNPRCP_Blocks {
 	 * @return string
 	 */
 	public static function render_field( $attrs, $content = '', $block = null ) {
-		$atts = array(
+		$atts   = array(
 			'name'  => isset( $attrs['name'] ) ? $attrs['name'] : '',
 			'label' => ! empty( $attrs['label'] ) ? '1' : '0',
 			'size'  => isset( $attrs['size'] ) ? $attrs['size'] : 'large',
+			'plain' => ! empty( $attrs['plain'] ) ? '1' : '0',
 		);
-		if ( isset( $attrs['source'] ) && 'site' === $attrs['source'] ) {
-			return MNPRCP_Frontend::shortcode_site( $atts );
+		$source = isset( $attrs['source'] ) ? $attrs['source'] : 'post';
+		if ( 'site' === $source || 'page' === $source ) {
+			if ( 'page' === $source ) {
+				$atts['page'] = isset( $attrs['page'] ) ? $attrs['page'] : '';
+				$html         = MNPRCP_Frontend::shortcode_page( $atts );
+			} else {
+				$html = MNPRCP_Frontend::shortcode_site( $atts );
+			}
+			if ( '' === $html && defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+				return '<p class="mnprcp-notice">' . esc_html__( 'This field is empty at the moment. It shows here once it has a value.', 'mnpr-client-portal' ) . '</p>';
+			}
+			return $html;
 		}
 		$post_id = 0;
 		if ( $block instanceof WP_Block && ! empty( $block->context['postId'] ) ) {
@@ -217,12 +236,34 @@ class MNPRCP_Blocks {
 			},
 			$config['site_details']['fields']
 		);
+		// Pages (since 1.5.0), so the field block can show a page's content too.
+		$pages = array();
+		foreach ( $config['pages'] as $page ) {
+			if ( empty( $page['enabled'] ) ) {
+				continue;
+			}
+			$pages[] = array(
+				'key'    => $page['key'],
+				'label'  => $page['label'],
+				'fields' => array_map(
+					function ( $f ) {
+						return array(
+							'name'  => $f['name'],
+							'label' => $f['label'],
+							'type'  => $f['type'],
+						);
+					},
+					$page['fields']
+				),
+			);
+		}
 		wp_add_inline_script(
 			'mnprcp-blocks',
 			'window.mnprcpBlocks = ' . wp_json_encode(
 				array(
 					'sections' => $sections,
 					'site'     => $site,
+					'pages'    => $pages,
 				)
 			) . ';',
 			'before'

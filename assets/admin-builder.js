@@ -368,8 +368,9 @@
 
 			h += check( fid, 'required', 'toggle' === f.type ? S.required + ' (must be switched on)' : S.required, !! f.required );
 			h += textarea( fid, 'instructions', S.help, f.instructions, 2 );
-			h += settingsFor( f, fid );
+			h += settingsFor( f, fid, depth );
 			h += defaultFor( f, fid );
+			h += displayFor( f, fid );
 
 			if ( 1 === depth && section ) {
 				h += '<fieldset class="mnprcp-fs"><legend>' + esc( S.fieldOnWebsite ) + '</legend>';
@@ -530,17 +531,44 @@
 		return '<p class="mnprcp-remove"><button type="button" class="mn-btn mn-btn-danger mn-btn-sm" data-act="' + act + '">' + esc( label ) + '</button></p>';
 	}
 
+	// Which website page preview opens on (the content itself can appear on any page).
+	function previewPageSelect( oid, value ) {
+		var elId = oid + '-previewpage';
+		var h = '<div class="mnprcp-ctl"><label for="' + elId + '">' + esc( S.previewPage ) + '</label>' +
+			'<select id="' + elId + '" data-obj="' + oid + '" data-prop="preview_page" data-kind="int">' +
+			'<option value="0">' + esc( S.previewPageHome ) + '</option>';
+		( data.wpPages || [] ).forEach( function ( p ) {
+			h += '<option value="' + p.id + '"' + ( p.id === parseInt( value, 10 ) ? ' selected' : '' ) + '>' + esc( p.title ) + '</option>';
+		} );
+		return h + '</select><p class="description">' + esc( S.previewPageHelp ) + '</p></div>';
+	}
+
+	// Tick boxes added by add-ons (for example Pro's "Changes need approval").
+	function extraSettings( oid, obj, kind ) {
+		var h = '';
+		( data.extraSettings || [] ).forEach( function ( x ) {
+			if ( x && x.prop && ( x.kinds || [] ).indexOf( kind ) !== -1 ) {
+				h += check( oid, x.prop, x.label || x.prop, !! obj[ x.prop ], x.help || '' );
+			}
+		} );
+		return h;
+	}
+
 	function settingsTab( obj ) {
 		var oid = id( obj );
 		var h = '';
 		if ( 'site' === sel.kind ) {
 			h += input( oid, 'label', S.siteName, obj.label, S.siteNameHelp );
 			h += '<p class="description">' + esc( S.siteDetailsHelp ) + '</p>';
+			h += previewPageSelect( oid, obj.preview_page );
+			h += extraSettings( oid, obj, 'site' );
 			return h;
 		}
 		if ( 'page' === sel.kind ) {
 			h += '<div class="mnprcp-row">' + input( oid, 'label', S.pageName, obj.label, S.pageNameHelp ) + iconSelect( oid, obj.icon || 'file' ) + '</div>';
 			h += check( oid, 'enabled', S.pageEnabled, false !== obj.enabled, S.pageEnabledHelp );
+			h += previewPageSelect( oid, obj.preview_page );
+			h += extraSettings( oid, obj, 'page' );
 			h += '<details class="mnprcp-adv"><summary>' + esc( S.advanced ) + '</summary><div class="mnprcp-adv-body">';
 			h += input( oid, 'key', S.key, obj.key, S.pageKeyHelp, 'code' );
 			h += '</div></details>';
@@ -563,6 +591,7 @@
 		h += '<fieldset class="mnprcp-fs">';
 		h += check( oid, 'enabled', S.enabled, false !== s.enabled, S.enabledHelp );
 		h += check( oid, 'own_only', S.ownOnly, !! s.own_only );
+		h += extraSettings( oid, s, 'list' );
 		h += '</fieldset>';
 
 		h += '<details class="mnprcp-adv"' + ( s.__isNew ? '' : '' ) + '><summary>' + esc( S.advanced ) + '</summary><div class="mnprcp-adv-body">';
@@ -659,7 +688,7 @@
 		return h;
 	}
 
-	function settingsFor( f, fid ) {
+	function settingsFor( f, fid, depth ) {
 		var t = types[ f.type ];
 		if ( ! t ) {
 			return '';
@@ -667,8 +696,8 @@
 		var L = S.settingLabels;
 		var h = '';
 		Object.keys( t.settings ).forEach( function ( key ) {
-			if ( 'mobile_version' === key || 'crop_position' === key ) {
-				return; // Not available yet.
+			if ( ( 'mobile_version' === key || 'crop_position' === key ) && depth > 1 ) {
+				return; // Only for images that aren't inside a group or repeater.
 			}
 			var def = t.settings[ key ];
 			var val = undefined !== f[ key ] ? f[ key ] : def;
@@ -690,7 +719,7 @@
 					'<textarea id="' + fid + '-choices" rows="4" data-obj="' + fid + '" data-prop="choices" data-kind="choices">' + esc( lines ) + '</textarea>' +
 					'<p class="description">' + esc( S.choicesHelp ) + '</p></div>';
 			} else if ( 'boolean' === typeof def ) {
-				h += check( fid, key, label, !! val );
+				h += check( fid, key, label, !! val, ( S.settingHelp || {} )[ key ] || '' );
 			} else if ( 'number' === typeof def ) {
 				h += input( fid, key, label, val, '', 'small', 'number', 'int' );
 			} else {
@@ -698,6 +727,16 @@
 			}
 		} );
 		return h ? '<div class="mnprcp-settings">' + h + '</div>' : '';
+	}
+
+	// How the value shows on the website: text when it's empty, and wording around it.
+	function displayFor( f, fid ) {
+		var h = '<fieldset class="mnprcp-fs mnprcp-display-fs"><legend>' + esc( S.displayLegend ) + '</legend><div class="mnprcp-row">';
+		h += input( fid, 'empty_text', S.emptyText, f.empty_text || '', S.emptyTextHelp );
+		if ( ( data.formatTypes || [] ).indexOf( f.type ) !== -1 ) {
+			h += input( fid, 'format', S.displayFormat, f.format || '', S.displayFormatHelp );
+		}
+		return h + '</div></fieldset>';
 	}
 
 	function defaultFor( f, fid ) {

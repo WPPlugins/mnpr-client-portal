@@ -36,7 +36,7 @@ class MNPRCP_Frontend {
 	}
 
 	/**
-	 * [mnprcp_field name="venue" post_id="" label="0" size="large" link="1"]
+	 * [mnprcp_field name="venue" post_id="" label="0" size="large" link="1" plain="0"]
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -50,6 +50,7 @@ class MNPRCP_Frontend {
 				'label'   => '0',
 				'size'    => 'large',
 				'link'    => '1',
+				'plain'   => '0',
 			),
 			$atts,
 			'mnprcp_field'
@@ -71,7 +72,10 @@ class MNPRCP_Frontend {
 		if ( post_password_required( $post_id ) ) {
 			return '';
 		}
-		return self::wrap( $field, MNPRCP_Values::get_post( $post_id, $field ), $atts );
+		$get = static function ( $f ) use ( $post_id ) {
+			return MNPRCP_Values::get_post( $post_id, $f );
+		};
+		return self::wrap( $field, MNPRCP_Values::get_post( $post_id, $field ), $atts, MNPRCP_Values::image_extras( $field, $get ) );
 	}
 
 	/**
@@ -89,7 +93,7 @@ class MNPRCP_Frontend {
 	}
 
 	/**
-	 * [mnprcp_site name="phone" label="0" size="medium" link="1"]
+	 * [mnprcp_site name="phone" label="0" size="medium" link="1" plain="0"]
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -102,6 +106,7 @@ class MNPRCP_Frontend {
 				'label' => '0',
 				'size'  => 'medium',
 				'link'  => '1',
+				'plain' => '0',
 			),
 			$atts,
 			'mnprcp_site'
@@ -110,7 +115,7 @@ class MNPRCP_Frontend {
 		if ( ! $field ) {
 			return '';
 		}
-		return self::wrap( $field, MNPRCP_Values::get_site( $field ), $atts );
+		return self::wrap( $field, MNPRCP_Values::get_site( $field ), $atts, MNPRCP_Values::image_extras( $field, array( 'MNPRCP_Values', 'get_site' ) ) );
 	}
 
 	/**
@@ -130,6 +135,7 @@ class MNPRCP_Frontend {
 				'label' => '0',
 				'size'  => 'large',
 				'link'  => '1',
+				'plain' => '0',
 			),
 			$atts,
 			'mnprcp_page'
@@ -139,24 +145,32 @@ class MNPRCP_Frontend {
 		if ( ! $field ) {
 			return '';
 		}
-		return self::wrap( $field, MNPRCP_Values::get_page( $page, $field ), $atts );
+		$get = static function ( $f ) use ( $page ) {
+			return MNPRCP_Values::get_page( $page, $f );
+		};
+		return self::wrap( $field, MNPRCP_Values::get_page( $page, $field ), $atts, MNPRCP_Values::image_extras( $field, $get ) );
 	}
 
 	/**
 	 * Wrap one formatted value, with an optional label.
 	 *
-	 * @param array $field Field definition.
-	 * @param mixed $value Value.
-	 * @param array $atts  Attributes (label, size, link).
+	 * @param array $field  Field definition.
+	 * @param mixed $value  Value.
+	 * @param array $atts   Attributes (label, size, link, plain).
+	 * @param array $extras For images: mobile version and focus point (since 1.5.0).
 	 * @return string
 	 */
-	private static function wrap( array $field, $value, array $atts ) {
+	private static function wrap( array $field, $value, array $atts, array $extras = array() ) {
 		$html = MNPRCP_Display::format(
 			$field,
 			$value,
-			array(
-				'size' => sanitize_key( $atts['size'] ),
-				'link' => self::yes( $atts['link'] ),
+			array_merge(
+				$extras,
+				array(
+					'size'  => sanitize_key( $atts['size'] ),
+					'link'  => self::yes( $atts['link'] ),
+					'plain' => isset( $atts['plain'] ) && self::yes( $atts['plain'] ),
+				)
 			)
 		);
 		if ( '' === $html ) {

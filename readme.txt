@@ -4,7 +4,7 @@ Tags: client portal, frontend editing, custom fields, front end, agency
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,8 +22,15 @@ Everything is set up on one Content screen, with no code, no extra plugins and n
 
 * **Ready straight away.** The portal has its own login, password reset, dashboard, lists, search and My account page. You don't build any pages.
 * **Branded.** Add your client's logo, choose an accent colour, name the portal and add a message to the login page.
-* **Easy for clients.** Big clear forms, helpful messages, a "Show on the website" switch for drafts, Live and Draft tags in every list, and it works well on phones.
+* **Easy for clients.** Big clear forms, helpful messages, a "Show on the website" switch, Live and Draft tags in every list, and it works well on phones.
 * **Kept out of wp-admin.** Portal users are sent to the portal if they try to reach the dashboard, and the admin bar is hidden for them.
+
+= Safe changes for clients =
+
+* **Drafts and preview.** Clients can save changes as a draft, look around the whole website with their changes in place, then publish when they're happy. Only they see the draft; visitors see the live site until it's published.
+* **Version history.** The last 10 versions of every page, list item and Business details are kept, so any change can be looked at and put back.
+* **See the portal as a client.** Administrators can see the portal exactly as a chosen client does, without being able to change anything.
+* **Approval with Pro.** With MNPR Client Portal Pro, changes to the pages, lists and Business details you choose wait for your approval before they go live.
 
 = Pages, lists and fields, your way =
 
@@ -43,6 +50,8 @@ Everything is set up on one Content screen, with no code, no extra plugins and n
 * **Shortcodes** that work in any editor, widget or page builder.
 * **Page builders** such as Breakdance, Elementor and Bricks can read list fields directly, because values are saved as standard custom fields.
 * **Theme templates** with simple PHP functions.
+* **Display formats.** Add wording around a value, such as "Doors %value%" or "From £%value%", and choose text to show when a field is blank, such as "Ask for a quote".
+* **Images that fit phones.** Let clients add a separate image for phones, and tap the important part of a photo so it stays in view when the design crops it.
 * **Copy-ready snippets.** Every field has a Copy shortcode button, and each page and list has an "On your website" tab with its shortcodes, field names and PHP, each with a Copy button. Client Portal → Tools has the full reference.
 
 = Built in =
@@ -51,7 +60,7 @@ Everything is set up on one Content screen, with no code, no extra plugins and n
 * **Coming soon mode.** Hide the site behind a simple holding page, or one of your own pages, while it's built. Logged-in editors and portal users still see the real site, and a private link lets others preview it.
 * **Cache clearing.** Common caching plugins are cleared when clients save, so changes show straight away.
 * **Contact email routing.** Send form plugin emails to an address your client manages in Business details.
-* **AI agent ready.** Set up in minutes, or ask your AI agent to do it for you. On WordPress 6.9 and later, agents connected through the MCP Adapter can set up pages, lists and fields, fill in pages and Business details, and add content. Only administrators can use this, and every change gets the same checks as the admin screens.
+* **AI agent ready.** Set up in minutes, or ask your AI agent to do it for you. On WordPress 6.9 and later, agents connected through the MCP Adapter can set up pages, lists and fields, fill in pages and Business details, add content, and save changes as drafts to publish later. Only administrators can use this, and every change gets the same checks as the admin screens.
 * **Export and import** setups between sites, plus WP-CLI commands.
 * **Translation-ready** and accessible, with suggested privacy policy text.
 
@@ -97,9 +106,23 @@ There are four ways: automatic display on each item's page, the two blocks, shor
 * `[mnprcp_field name="venue"]` shows one field of the current item. Add `post_id="123"` to show it from another item.
 * `[mnprcp_site name="phone"]` shows a Business details field anywhere.
 
+Each shortcode can be used on as many pages as you like, for example opening hours on the About page and in a sidebar. If a field has a display format, add `plain="1"` to show just the value.
+
 = Can I use it in my theme templates? =
 
 Yes. Use `mnprcp_the_field( 'venue' )` to print a field of the current item, formatted for the website, or `mnprcp_get_field( 'venue' )` to get the raw value. For pages, use `mnprcp_the_page_field( 'about', 'intro' )` or `mnprcp_get_page_field( 'about', 'intro' )`. For Business details, use `mnprcp_the_site_detail( 'phone' )` or `mnprcp_get_site_detail( 'phone' )`. Values are also normal post meta, so `get_post_meta()` works too.
+
+= Can clients check their changes before they go live? =
+
+Yes. On a page, a list item that's already live, or Business details, the client can click "Save as draft" instead of "Publish changes", then Preview. They can browse the whole website and see their changes wherever that content appears, while visitors still see the live site. When they're happy, they publish from the bar at the bottom of the screen or from the portal. "Preview opens on" in each page's Settings tab only chooses which page of the website opens first.
+
+= Can a change be undone? =
+
+Yes. The last 10 versions of every page, list item and Business details are kept. Open History in the portal (or on the Content screen in wp-admin), look at an older version and click Restore. Restoring saves it as a new version, so nothing is lost.
+
+= Can I see what my client sees? =
+
+Yes. Site administrators can choose "See as a client" in the portal menu, or "See the portal as them" on the Users screen, and see the portal exactly as that client does. Nothing can be saved or deleted while viewing, and Stop takes you back.
 
 = Can clients upload images and files? =
 
@@ -111,11 +134,11 @@ Yes. When adding a list, choose "Use an existing content type". Any existing cus
 
 = What happens to my content if I delete the plugin? =
 
-List items (posts) and their values are always kept. The plugin's settings, page content and Business details are only removed if you first tick "Also delete the portal setup, appearance settings, page content and Business details" under Client Portal → Tools.
+List items (posts) and their values are always kept. The plugin's settings, page content, Business details and version history are only removed if you first tick "Also delete the portal setup, appearance settings, page content, Business details and version history" under Client Portal → Tools.
 
 = Can an AI agent set it up for me? =
 
-Yes, on WordPress 6.9 and later. The plugin registers its own abilities with the WordPress Abilities API, so an AI agent connected to your site through the MCP Adapter plugin can see the setup, apply a starter, add, change and remove pages, lists and fields, fill in pages and Business details, add and edit entries, change the portal's appearance and switch Coming soon mode. Only administrators can use them. Every change goes through the same checks as the admin screens, anything that removes something needs a confirmation, and content is never deleted: removed pages, lists and fields keep their stored values, and entries go to the bin.
+Yes, on WordPress 6.9 and later. The plugin registers its own abilities with the WordPress Abilities API, so an AI agent connected to your site through the MCP Adapter plugin can see the setup, apply a starter, add, change and remove pages, lists and fields, fill in pages and Business details, add and edit entries, save changes as drafts and publish or discard them, change the portal's appearance and switch Coming soon mode. Only administrators can use them. Every change goes through the same checks as the admin screens, anything that removes something needs a confirmation, and content is never deleted: removed pages, lists and fields keep their stored values, and entries go to the bin.
 
 = Is it translation-ready? =
 
@@ -133,6 +156,21 @@ Yes. All text can be translated, and a translation template is included in the l
 8. Upcoming events on the website, shown as cards with the Client Portal list block.
 
 == Changelog ==
+
+= 1.5.0 =
+* New: drafts and preview. On pages, live list items and Business details, clients can "Save as draft" instead of publishing straight away, then Preview the whole website with their changes in place. Only they see the draft. A bar at the bottom of the website lets them Publish, go back to the portal or exit the preview, and the form has Discard draft. Lists show an "Unpublished changes" tag, and the Content screen in wp-admin warns when a draft is waiting.
+* New: "Preview opens on" in the Settings tab of each page and Business details chooses which page of the website opens first when Preview is clicked. The home page is used if it isn't set.
+* New: version history. The last 10 versions of every page, list item and Business details are kept. Open History in the portal or on the Content screen, look at a version and Restore it (restoring saves a new version).
+* New: See the portal as a client. Site administrators can see the portal exactly as a chosen client does, from "See as a client" in the portal menu, "See the portal as them" on the Users screen, or the card on Client Portal → Portal. Saving, deleting, restoring, publishing and preview are blocked while viewing.
+* New: "If empty, show" and "Display format" on every field, under "How it shows on the website" in the setup builder. A display format puts wording around the value with %value%, such as "Doors %value%". Both are blank by default, so existing sites don't change. Add `plain="1"` to a shortcode, or choose "Just the value" on the field block, to show the value alone.
+* New: Image fields can let the client add a mobile version (used on screens up to 767px wide) and choose the focus point by tapping the important part of the photo. Both are tick boxes on the field in the setup builder.
+* New: the Client Portal field block can show a field from one of your pages, as well as from the current entry or Business details.
+* New: AI agent abilities can save changes as drafts (`as_draft`), and the new publish-draft and discard-draft abilities publish or discard them.
+* New: groundwork for approval of client changes in MNPR Client Portal Pro 1.0.0. Without Pro nothing changes.
+* Changed: "preview" can no longer be used as the key of a page or list, because the portal uses /portal/preview/.
+* Changed: "Start from scratch" on the Content screen now says "Build your own pages, lists and fields with the builder below."
+* Fixed: saving the setup builder could show a critical error on PHP 8 after the setup had saved (1.4.1).
+* For developers: new filters `mnprcp_preview_url`, `mnprcp_can_view_as`, `mnprcp_needs_approval`, `mnprcp_can_delete_entry`, `mnprcp_builder_extra_settings`, `mnprcp_validate_site_details` and `mnprcp_mobile_media`, and new actions `mnprcp_draft_published`, `mnprcp_draft_submitted`, `mnprcp_draft_returned`, `mnprcp_entry_submitted`, `mnprcp_draft_banner_after` and `mnprcp_edit_side_after`.
 
 = 1.4.1 =
 * For developers: a new `mnprcp_can_manage_site_details` filter decides who can edit Business details in the portal. MNPR Client Portal Pro uses it so Events only logins don't see Business details.
@@ -186,6 +224,9 @@ Yes. All text can be translated, and a translation template is included in the l
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+Drafts and preview, version history, See the portal as a client, display formats and mobile images. Also fixes a critical error after saving the setup builder on PHP 8.
 
 = 1.4.0 =
 A redesigned Content screen and portal, plus Pages for content that appears once, such as an About page. Site details is now called Business details.

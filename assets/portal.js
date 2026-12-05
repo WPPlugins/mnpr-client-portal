@@ -289,6 +289,11 @@
 		if ( img ) {
 			img.remove();
 		}
+		var focus = media.querySelector( '[data-mp-focus]' );
+		if ( focus ) {
+			setFocus( focus, '' );
+			focus.hidden = true;
+		}
 		markDirty();
 	} );
 
@@ -305,12 +310,70 @@
 		}
 		var n = input.files ? input.files.length : 0;
 		note.hidden = 0 === n;
+		// A new photo: show it in the focus picker, starting from the middle.
+		var focusBox = media ? media.querySelector( '[data-mp-focus]' ) : null;
+		if ( focusBox && n && window.URL && URL.createObjectURL ) {
+			focusBox.querySelector( '.mp-focus-frame img' ).src = URL.createObjectURL( input.files[0] );
+			setFocus( focusBox, '' );
+			focusBox.hidden = false;
+		}
 		if ( gallery ) {
 			note.textContent = 1 === n ? ( t.newImage || 'New image chosen.' ) : ( t.newImages || '%d new images chosen.' ).replace( '%d', n );
 		} else {
 			note.textContent = /image/.test( input.accept || '' ) ? ( t.newImage || 'New image chosen.' ) : ( t.newFile || 'New file chosen.' );
 		}
 		markDirty();
+	} );
+
+	/* Focus point: tap the most important part of a photo */
+	function setFocus( box, value ) {
+		var input = box.querySelector( '[data-mp-focus-value]' );
+		var dot = box.querySelector( '.mp-focus-dot' );
+		var reset = box.querySelector( '[data-mp-focus-reset]' );
+		input.value = value;
+		if ( value ) {
+			var p = value.split( ' ' );
+			dot.style.left = p[0];
+			dot.style.top = p[1];
+		}
+		dot.hidden = ! value;
+		if ( reset ) {
+			reset.hidden = ! value;
+		}
+		markDirty();
+	}
+	function focusAt( box, x, y ) {
+		x = Math.max( 0, Math.min( 100, Math.round( x ) ) );
+		y = Math.max( 0, Math.min( 100, Math.round( y ) ) );
+		setFocus( box, x + '% ' + y + '%' );
+	}
+	document.addEventListener( 'click', function ( e ) {
+		var reset = closest( e.target, '[data-mp-focus-reset]' );
+		if ( reset ) {
+			setFocus( closest( reset, '[data-mp-focus]' ), '' );
+			return;
+		}
+		var frame = closest( e.target, '[data-mp-focus-frame]' );
+		if ( ! frame ) {
+			return;
+		}
+		var img = frame.querySelector( 'img' );
+		var r = img.getBoundingClientRect();
+		if ( ! r.width || ! r.height ) {
+			return;
+		}
+		focusAt( closest( frame, '[data-mp-focus]' ), ( e.clientX - r.left ) / r.width * 100, ( e.clientY - r.top ) / r.height * 100 );
+	} );
+	document.addEventListener( 'keydown', function ( e ) {
+		var frame = closest( e.target, '[data-mp-focus-frame]' );
+		var keys = { ArrowLeft: [ -5, 0 ], ArrowRight: [ 5, 0 ], ArrowUp: [ 0, -5 ], ArrowDown: [ 0, 5 ] };
+		if ( ! frame || ! keys[ e.key ] ) {
+			return;
+		}
+		e.preventDefault();
+		var box = closest( frame, '[data-mp-focus]' );
+		var p = ( box.querySelector( '[data-mp-focus-value]' ).value || '50% 50%' ).split( ' ' );
+		focusAt( box, parseFloat( p[0] ) + keys[ e.key ][0], parseFloat( p[1] ) + keys[ e.key ][1] );
 	} );
 
 	/* Move up/down and remove (gallery items and repeater rows) */
@@ -369,7 +432,7 @@
 	/* Form submit: copy editor content and stop double submits */
 	function markDirty() {}
 	document.querySelectorAll( '[data-mp-form]' ).forEach( function ( form ) {
-		form.addEventListener( 'submit', function () {
+		form.addEventListener( 'submit', function ( e ) {
 			form.querySelectorAll( '[data-mp-rich]' ).forEach( function ( wrap ) {
 				var area = wrap.querySelector( '.mp-rich-area' );
 				var source = wrap.querySelector( '.mp-rich-source' );
@@ -381,10 +444,19 @@
 				return;
 			}
 			form.setAttribute( 'data-submitting', '1' );
-			var submit = form.querySelector( '[type=submit]' );
+			var submit = ( e && e.submitter ) || form.querySelector( '[type=submit]' );
 			if ( submit ) {
 				submit.setAttribute( 'aria-disabled', 'true' );
 				submit.style.opacity = '.7';
+			}
+		} );
+	} );
+
+	// Forms that ask first, such as Discard draft.
+	document.querySelectorAll( 'form[data-mp-confirm]' ).forEach( function ( form ) {
+		form.addEventListener( 'submit', function ( e ) {
+			if ( ! window.confirm( form.getAttribute( 'data-mp-confirm' ) ) ) {
+				e.preventDefault();
 			}
 		} );
 	} );

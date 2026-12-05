@@ -98,9 +98,49 @@ class MNPRCP_Admin_Setup {
 			'contentEditing' => true,
 			'presetsUrl'     => '#mnprcp-presets',
 			'pagePrefix'     => MNPRCP_Values::PAGE_OPTION_PREFIX,
+			'wpPages'        => self::website_pages(),
+			'formatTypes'    => MNPRCP_Display::FORMAT_TYPES,
+			/**
+			 * Filters extra tick boxes shown on the Settings tab of pages, lists
+			 * and Business details in the setup builder. Each is an array with
+			 * prop (the setting's name, kept with mnprcp_validate_page,
+			 * mnprcp_validate_section or mnprcp_validate_site_details), label,
+			 * help, and kinds (any of "page", "list" and "site").
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param array[] $settings Extra settings.
+			 */
+			'extraSettings'  => array_values( (array) apply_filters( 'mnprcp_builder_extra_settings', array() ) ),
 			'strings'        => self::strings(),
 		);
 		wp_add_inline_script( 'mnprcp-builder', 'window.mnprcpBuilder = ' . wp_json_encode( $data ) . ';', 'before' );
+	}
+
+	/**
+	 * Published website pages, for choosing where preview opens.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return array[] Each with id and title.
+	 */
+	private static function website_pages() {
+		$out   = array();
+		$pages = get_pages(
+			array(
+				'post_status' => 'publish',
+				'sort_column' => 'menu_order,post_title',
+				'number'      => 500,
+			)
+		);
+		foreach ( (array) $pages as $page ) {
+			$depth = count( get_post_ancestors( $page ) );
+			$out[] = array(
+				'id'    => (int) $page->ID,
+				'title' => str_repeat( '— ', $depth ) . ( '' !== $page->post_title ? $page->post_title : __( '(no title)', 'mnpr-client-portal' ) ),
+			);
+		}
+		return $out;
 	}
 
 	/**
@@ -182,6 +222,14 @@ class MNPRCP_Admin_Setup {
 			'pageNameHelp'         => __( 'Your client sees this in the portal menu.', 'mnpr-client-portal' ),
 			'pageEnabled'          => __( 'Page switched on', 'mnpr-client-portal' ),
 			'pageEnabledHelp'      => __( 'Switching a page off hides it from the portal and its shortcodes show nothing. Its content is kept.', 'mnpr-client-portal' ),
+			'displayLegend'        => __( 'How it shows on the website', 'mnpr-client-portal' ),
+			'emptyText'            => __( 'If empty, show', 'mnpr-client-portal' ),
+			'emptyTextHelp'        => __( 'Shown on the website when this is left blank, for example "Ask for a quote" or "To be announced". Your client doesn\'t see it in their form. Leave blank to show nothing.', 'mnpr-client-portal' ),
+			'displayFormat'        => __( 'Display format', 'mnpr-client-portal' ),
+			'displayFormatHelp'    => __( 'Wording around the value on the website. Put %value% where the value goes, for example "Doors %value%" or "From £%value%". Your client only types the value.', 'mnpr-client-portal' ),
+			'previewPage'          => __( 'Preview opens on', 'mnpr-client-portal' ),
+			'previewPageHome'      => __( 'The home page', 'mnpr-client-portal' ),
+			'previewPageHelp'      => __( 'When your client previews unpublished changes, this is the page that opens first. It doesn\'t limit where the content can go: its shortcodes and blocks can be used on any number of pages. While previewing, your client can browse the whole website and sees the draft wherever this content appears. Choose the page where it matters most.', 'mnpr-client-portal' ),
 			'pageKeyHelp'          => __( 'Used in the portal web address and the shortcodes. Lowercase letters, numbers and underscores. If you change it, update the shortcodes on your site.', 'mnpr-client-portal' ),
 			'removePage'           => __( 'Remove page', 'mnpr-client-portal' ),
 			'confirmDeletePage'    => __( 'Remove this page? Its content is kept and comes back if you add a page with the same address again.', 'mnpr-client-portal' ),
@@ -340,21 +388,27 @@ class MNPRCP_Admin_Setup {
 				'structure' => __( 'Structure', 'mnpr-client-portal' ),
 			),
 			'settingLabels'        => array(
-				'maxlength'    => __( 'Maximum characters (0 = no limit)', 'mnpr-client-portal' ),
-				'placeholder'  => __( 'Placeholder text', 'mnpr-client-portal' ),
-				'rows'         => __( 'Height (lines)', 'mnpr-client-portal' ),
-				'min'          => __( 'Minimum', 'mnpr-client-portal' ),
-				'max'          => __( 'Maximum', 'mnpr-client-portal' ),
-				'step'         => __( 'Step (e.g. 0.01 for pounds and pence)', 'mnpr-client-portal' ),
-				'multiple'     => __( 'Allow several choices', 'mnpr-client-portal' ),
-				'on_label'     => __( 'Text when on', 'mnpr-client-portal' ),
-				'off_label'    => __( 'Text when off', 'mnpr-client-portal' ),
-				'mime_types'   => __( 'Allowed file types (e.g. pdf, docx). Leave blank for any.', 'mnpr-client-portal' ),
-				'button_label' => __( 'Add-row button text', 'mnpr-client-portal' ),
-				'galleryMin'   => __( 'Minimum images (0 = none)', 'mnpr-client-portal' ),
-				'galleryMax'   => __( 'Maximum images (0 = no limit)', 'mnpr-client-portal' ),
-				'rowsMin'      => __( 'Minimum rows (0 = none)', 'mnpr-client-portal' ),
-				'rowsMax'      => __( 'Maximum rows (0 = no limit)', 'mnpr-client-portal' ),
+				'maxlength'      => __( 'Maximum characters (0 = no limit)', 'mnpr-client-portal' ),
+				'placeholder'    => __( 'Placeholder text', 'mnpr-client-portal' ),
+				'rows'           => __( 'Height (lines)', 'mnpr-client-portal' ),
+				'min'            => __( 'Minimum', 'mnpr-client-portal' ),
+				'max'            => __( 'Maximum', 'mnpr-client-portal' ),
+				'step'           => __( 'Step (e.g. 0.01 for pounds and pence)', 'mnpr-client-portal' ),
+				'multiple'       => __( 'Allow several choices', 'mnpr-client-portal' ),
+				'on_label'       => __( 'Text when on', 'mnpr-client-portal' ),
+				'off_label'      => __( 'Text when off', 'mnpr-client-portal' ),
+				'mime_types'     => __( 'Allowed file types (e.g. pdf, docx). Leave blank for any.', 'mnpr-client-portal' ),
+				'button_label'   => __( 'Add-row button text', 'mnpr-client-portal' ),
+				'galleryMin'     => __( 'Minimum images (0 = none)', 'mnpr-client-portal' ),
+				'galleryMax'     => __( 'Maximum images (0 = no limit)', 'mnpr-client-portal' ),
+				'rowsMin'        => __( 'Minimum rows (0 = none)', 'mnpr-client-portal' ),
+				'rowsMax'        => __( 'Maximum rows (0 = no limit)', 'mnpr-client-portal' ),
+				'mobile_version' => __( 'Let the client add a mobile version', 'mnpr-client-portal' ),
+				'crop_position'  => __( 'Let the client choose the focus point', 'mnpr-client-portal' ),
+			),
+			'settingHelp'          => array(
+				'mobile_version' => __( 'Adds an optional second upload for phones, such as an upright photo for a wide banner. Phones show it instead of the main image; if it\'s left empty, everyone sees the main image.', 'mnpr-client-portal' ),
+				'crop_position'  => __( 'The client taps the most important part of the photo, such as a face. Wherever your design crops the image to fit a shape, that part stays in view. It makes no difference where the whole image is shown.', 'mnpr-client-portal' ),
 			),
 		);
 	}
@@ -474,7 +528,7 @@ class MNPRCP_Admin_Setup {
 			<?php if ( ! $replacing && $last ) : ?>
 				<div class="mnprcp-preset mnprcp-preset-blank">
 					<h3><?php esc_html_e( 'Start from scratch', 'mnpr-client-portal' ); ?></h3>
-					<p><?php esc_html_e( 'Build your own sections and fields with the builder below.', 'mnpr-client-portal' ); ?></p>
+					<p><?php esc_html_e( 'Build your own pages, lists and fields with the builder below.', 'mnpr-client-portal' ); ?></p>
 					<a href="#mnprcp-builder" class="button" data-mnprcp-blank><?php esc_html_e( 'Start building', 'mnpr-client-portal' ); ?></a>
 				</div>
 			<?php endif; ?>
@@ -502,7 +556,6 @@ class MNPRCP_Admin_Setup {
 			$result = MNPRCP_Config::save( $config );
 			if ( $result['saved'] ) {
 				delete_transient( self::draft_key() );
-				MNPRCP_Presets::applied( $id, $preset );
 				delete_transient( self::draft_key() . '_focus' );
 				MNPRCP_Admin::flash( 'success', __( 'Changes saved.', 'mnpr-client-portal' ) );
 			} else {
@@ -557,6 +610,7 @@ class MNPRCP_Admin_Setup {
 			$result = MNPRCP_Config::save( $preset['config'] );
 			if ( $result['saved'] ) {
 				delete_transient( self::draft_key() );
+				MNPRCP_Presets::applied( $id, $preset );
 				/* translators: %s: starter name. */
 				MNPRCP_Admin::flash( 'success', sprintf( __( '%s applied. Change anything you like below, then save.', 'mnpr-client-portal' ), $preset['label'] ) );
 			} else {

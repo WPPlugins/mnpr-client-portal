@@ -29,7 +29,20 @@ class MNPRCP_Form {
 		echo '<div class="mp-grid">';
 		foreach ( $fields as $field ) {
 			$value = array_key_exists( $field['name'], $values ) ? $values[ $field['name'] ] : MNPRCP_Values::fallback( $field );
-			self::field( $field, $value, isset( $errors[ $field['name'] ] ) ? (array) $errors[ $field['name'] ] : array(), array_merge( $path, array( $field['name'] ) ) );
+			$errs  = isset( $errors[ $field['name'] ] ) ? (array) $errors[ $field['name'] ] : array();
+			// An image's mobile version and focus point are drawn inside the image field (since 1.5.0).
+			if ( 'image' === $field['type'] && ! $path ) {
+				foreach ( MNPRCP_Values::companions( array( $field ) ) as $companion ) {
+					$field[ '_' . $companion['companion'] ] = array(
+						'field' => $companion,
+						'value' => array_key_exists( $companion['name'], $values ) ? $values[ $companion['name'] ] : '',
+					);
+					if ( isset( $errors[ $companion['name'] ] ) ) {
+						$errs = array_merge( $errs, (array) $errors[ $companion['name'] ] );
+					}
+				}
+			}
+			self::field( $field, $value, $errs, array_merge( $path, array( $field['name'] ) ) );
 		}
 		echo '</div>';
 	}
@@ -322,6 +335,43 @@ class MNPRCP_Form {
 			( $field['required'] && ! $att_id ) ? ' required' : ''
 		);
 		echo '<p class="mp-media-note" hidden></p>';
+
+		if ( $is_image && ! empty( $field['_focus'] ) ) {
+			self::focus_picker( $field['_focus']['field'], (string) $field['_focus']['value'], $att_id );
+		}
+		echo '</div>';
+
+		if ( $is_image && ! empty( $field['_mobile'] ) ) {
+			$mobile = $field['_mobile']['field'];
+			$mid    = self::id( array( $mobile['name'] ) );
+			echo '<div class="mp-media-mobile">';
+			echo '<label for="' . esc_attr( $mid ) . '">' . esc_html__( 'Mobile version (optional)', 'mnpr-client-portal' ) . '</label>';
+			echo '<p class="mp-help">' . esc_html__( 'For phones. An upright or closer-cropped photo usually works best. If you leave this empty, phones show the main image.', 'mnpr-client-portal' ) . '</p>';
+			self::media( $mobile, (string) absint( $field['_mobile']['value'] ), array( $mobile['name'] ), $mid );
+			echo '</div>';
+		}
+	}
+
+	/**
+	 * Tap the most important point of an image (since 1.5.0). Designs that
+	 * crop the image keep that point in view.
+	 *
+	 * @param array  $focus  The focus companion field.
+	 * @param string $value  Current focus point ("37% 20%").
+	 * @param int    $att_id Current image.
+	 */
+	private static function focus_picker( array $focus, $value, $att_id ) {
+		$value = MNPRCP_Values::clean_focus( $value );
+		$parts = '' !== $value ? explode( ' ', $value ) : array( '50%', '50%' );
+		$src   = $att_id ? wp_get_attachment_image_url( $att_id, 'medium_large' ) : '';
+		echo '<div class="mp-focus" data-mp-focus' . ( $src ? '' : ' hidden' ) . '>';
+		printf( '<input type="hidden" name="%1$s" value="%2$s" data-mp-focus-value>', esc_attr( self::name( array( $focus['name'] ) ) ), esc_attr( $value ) );
+		echo '<p class="mp-focus-label">' . esc_html__( 'Tap the most important part of the photo, such as a face. Where the website crops the photo to fit, it keeps that part in view.', 'mnpr-client-portal' ) . '</p>';
+		echo '<div class="mp-focus-frame" data-mp-focus-frame role="button" tabindex="0" aria-label="' . esc_attr__( 'Choose the most important part of the photo', 'mnpr-client-portal' ) . '">';
+		echo '<img src="' . esc_url( (string) $src ) . '" alt="" draggable="false">';
+		echo '<span class="mp-focus-dot" style="left:' . esc_attr( $parts[0] ) . ';top:' . esc_attr( $parts[1] ) . '"' . ( '' === $value ? ' hidden' : '' ) . '></span>';
+		echo '</div>';
+		echo '<button type="button" class="mp-btn mp-btn-small mp-btn-quiet" data-mp-focus-reset' . ( '' === $value ? ' hidden' : '' ) . '>' . esc_html__( 'Use the middle instead', 'mnpr-client-portal' ) . '</button>';
 		echo '</div>';
 	}
 

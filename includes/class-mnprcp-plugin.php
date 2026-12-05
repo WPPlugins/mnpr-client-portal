@@ -38,6 +38,9 @@ final class MNPRCP_Plugin {
 	 */
 	public function boot() {
 		MNPRCP_Sections::init();
+		MNPRCP_History::init();
+		MNPRCP_Preview::init();
+		MNPRCP_View_As::init();
 		MNPRCP_Portal::init();
 		MNPRCP_Frontend::init();
 		MNPRCP_Schema::init();
@@ -87,6 +90,7 @@ final class MNPRCP_Plugin {
 	 */
 	public static function activate() {
 		MNPRCP_Roles::install();
+		MNPRCP_History::install();
 		update_option( 'mnprcp_version', MNPRCP_VERSION, false );
 		update_option( 'mnprcp_flush_rewrites', 1, false );
 	}

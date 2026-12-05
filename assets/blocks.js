@@ -144,11 +144,11 @@
 	wp.blocks.registerBlockType( 'mnprcp/field', {
 		apiVersion: 3,
 		title: __( 'Client Portal field', 'mnpr-client-portal' ),
-		description: __( 'Show one value: a field of this entry, or a Site detail such as the phone number.', 'mnpr-client-portal' ),
+		description: __( 'Show one value: a field of this entry, a field from one of your pages, or a Business detail such as the phone number.', 'mnpr-client-portal' ),
 		category: 'widgets',
 		icon: 'editor-textcolor',
 		usesContext: [ 'postId', 'postType' ],
-		keywords: [ 'portal', 'field', 'site details' ],
+		keywords: [ 'portal', 'field', 'business details', 'site details', 'page' ],
 		// Preview in the block inserter: the first Site detail (e.g. the phone number).
 		example: data.site.length ? { attributes: { source: 'site', name: data.site[ 0 ].name, label: true } } : undefined,
 		edit: function ( props ) {
@@ -158,8 +158,19 @@
 			var ctxId = props.context.postId;
 
 			var options = [ { value: '', label: __( 'Choose a field…', 'mnpr-client-portal' ) } ];
+			var pages = data.pages || [];
+			var page = null;
+			pages.forEach( function ( p ) {
+				if ( p.key === a.page ) {
+					page = p;
+				}
+			} );
 			if ( 'site' === a.source ) {
 				data.site.forEach( function ( f ) {
+					options.push( { value: f.name, label: f.label } );
+				} );
+			} else if ( 'page' === a.source ) {
+				( page ? page.fields : [] ).forEach( function ( f ) {
 					options.push( { value: f.name, label: f.label } );
 				} );
 			} else {
@@ -182,10 +193,21 @@
 						value: a.source,
 						options: [
 							{ value: 'post', label: __( 'This entry', 'mnpr-client-portal' ) },
-							{ value: 'site', label: __( 'Site details', 'mnpr-client-portal' ) }
+							{ value: 'page', label: __( 'One of your pages', 'mnpr-client-portal' ) },
+							{ value: 'site', label: __( 'Business details', 'mnpr-client-portal' ) }
 						],
 						onChange: function ( v ) {
 							set( { source: v, name: '' } );
+						}
+					} ),
+					'page' === a.source && el( C.SelectControl, {
+						label: __( 'Page', 'mnpr-client-portal' ),
+						value: a.page,
+						options: [ { value: '', label: __( 'Choose a page…', 'mnpr-client-portal' ) } ].concat( pages.map( function ( p ) {
+							return { value: p.key, label: p.label };
+						} ) ),
+						onChange: function ( v ) {
+							set( { page: v, name: '' } );
 						}
 					} ),
 					el( C.SelectControl, {
@@ -201,6 +223,14 @@
 						checked: !! a.label,
 						onChange: function ( v ) {
 							set( { label: v } );
+						}
+					} ),
+					el( C.ToggleControl, {
+						label: __( 'Just the value', 'mnpr-client-portal' ),
+						help: __( 'Leave out the field\'s display format and "If empty, show" text here.', 'mnpr-client-portal' ),
+						checked: !! a.plain,
+						onChange: function ( v ) {
+							set( { plain: v } );
 						}
 					} ),
 					el( C.SelectControl, {

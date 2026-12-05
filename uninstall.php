@@ -3,7 +3,7 @@
  * Runs when the plugin is deleted.
  *
  * List content (posts and their values) is always kept. The setup, Business details, page content,
- * temporary data and the Portal user role are only removed if the site owner
+ * version history, temporary data and the Portal user role are only removed if the site owner
  * chose that in Client Portal → Tools.
  *
  * @package MNPR_Client_Portal
@@ -30,6 +30,9 @@ function mnprcp_uninstall_site() {
 	foreach ( $patterns as $pattern ) {
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $pattern ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
+
+	// Version history and drafts.
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}mnprcp_versions" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.DirectDatabaseQuery.SchemaChange
 
 	// Portal users keep their accounts but lose the portal role (and with it, any access).
 	remove_role( 'mnprcp_client' );

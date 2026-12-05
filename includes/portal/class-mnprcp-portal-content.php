@@ -112,38 +112,76 @@ class MNPRCP_Portal_Content {
 			'status'    => $post ? ( 'publish' === $post->post_status || 'future' === $post->post_status ? 'publish' : 'draft' ) : 'publish',
 		);
 		$values = array();
-		foreach ( $fields as $field ) {
+		foreach ( MNPRCP_Values::with_companions( $fields ) as $field ) {
 			$values[ $field['name'] ] = $post ? MNPRCP_Values::get_post( $post->ID, $field ) : MNPRCP_Values::fallback( $field );
 		}
 
-		if ( MNPRCP_Portal::is_post() ) {
-			try {
-				$result = self::handle_save( $section, $post, $fields );
-			} finally {
-				MNPRCP_Rich_Text::stop();
+		// Drafts are for items that are live on the website.
+		$can_draft = $post && 'publish' === $post->post_status;
+		$draft     = $can_draft ? MNPRCP_Drafts::get( 'post', $post->ID ) : null;
+		$approval  = MNPRCP_Drafts::needs_approval( 'post', $post ? $post->ID : 0, $section );
+		if ( $draft ) {
+			$values = MNPRCP_History::values_for( $fields, $draft['data'] );
+			if ( isset( $draft['data']['title'] ) ) {
+				$core['title'] = (string) $draft['data']['title'];
 			}
-			if ( isset( $result['redirect'] ) ) {
-				MNPRCP_Portal::redirect( $section['key'], array( 'saved' => $result['redirect'] ) );
+			if ( array_key_exists( 'content', $draft['data'] ) ) {
+				$core['content'] = (string) $draft['data']['content'];
 			}
-			$errors = $result['errors'];
-			$values = $result['values'];
-			$core   = $result['core'];
+			if ( array_key_exists( 'thumbnail', $draft['data'] ) ) {
+				$core['thumbnail'] = $draft['data']['thumbnail'] ? (string) (int) $draft['data']['thumbnail'] : '';
+			}
 		}
+
+		if ( MNPRCP_Portal::is_post() ) {
+			$draft_action = $can_draft ? self::draft_action() : '';
+			if ( $can_draft && $approval && '' === $draft_action ) {
+				$draft_action = 'submit';
+			}
+			if ( 'discard' === $draft_action ) {
+				if ( isset( $_POST['_mnprcp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_mnprcp_nonce'] ) ), 'mnprcp_edit_' . $section['key'] . '_' . $post->ID ) ) {
+					MNPRCP_Drafts::discard( 'post', $post->ID );
+					MNPRCP_Portal::redirect( $section['key'] . '/' . $post->ID, array( 'saved' => 'discarded' ) );
+				}
+				$errors['_form'] = array( __( 'Your session timed out, so nothing was changed. Please try again.', 'mnpr-client-portal' ) );
+			} else {
+				try {
+					$result = self::handle_save( $section, $post, $fields, in_array( $draft_action, array( 'save', 'submit' ), true ) ? $draft_action : false, $draft, $approval );
+				} finally {
+					MNPRCP_Rich_Text::stop();
+				}
+				if ( isset( $result['redirect'] ) ) {
+					if ( in_array( $result['redirect'], array( 'draft', 'submitted' ), true ) ) {
+						MNPRCP_Portal::redirect( $section['key'] . '/' . $result['id'], array( 'saved' => $result['redirect'] ) );
+					}
+					MNPRCP_Portal::redirect( $section['key'], array( 'saved' => $result['redirect'] ) );
+				}
+				$errors = $result['errors'];
+				$values = $result['values'];
+				$core   = $result['core'];
+			}
+		}
+		$errors = self::with_query_error( $errors );
 
 		MNPRCP_Portal_View::render(
 			'edit',
 			array(
 				/* translators: %s: singular item name. */
-				'title'   => $post ? sprintf( __( 'Edit %s', 'mnpr-client-portal' ), strtolower( $section['singular'] ) ) : sprintf( __( 'Add %s', 'mnpr-client-portal' ), strtolower( $section['singular'] ) ),
-				'nav'     => 'section-' . $section['key'],
-				'section' => $section,
-				'post'    => $post,
-				'fields'  => $fields,
-				'values'  => $values,
-				'core'    => $core,
-				'errors'  => $errors,
-				'action'  => MNPRCP_Portal::url( $section['key'] . '/' . ( $post ? $post->ID : 'new' ) ),
-				'nonce'   => 'mnprcp_edit_' . $section['key'] . '_' . ( $post ? $post->ID : 0 ),
+				'title'     => $post ? sprintf( __( 'Edit %s', 'mnpr-client-portal' ), strtolower( $section['singular'] ) ) : sprintf( __( 'Add %s', 'mnpr-client-portal' ), strtolower( $section['singular'] ) ),
+				'nav'       => 'section-' . $section['key'],
+				'section'   => $section,
+				'post'      => $post,
+				'fields'    => $fields,
+				'values'    => $values,
+				'core'      => $core,
+				'errors'    => $errors,
+				'action'    => MNPRCP_Portal::url( $section['key'] . '/' . ( $post ? $post->ID : 'new' ) ),
+				'nonce'     => 'mnprcp_edit_' . $section['key'] . '_' . ( $post ? $post->ID : 0 ),
+				'notice'    => self::notice_from_query(),
+				'drafts'    => $can_draft,
+				'draft'     => $draft,
+				'approval'  => $approval,
+				'deletable' => $post ? self::can_delete( $post, $section ) : false,
 			)
 		);
 	}
@@ -151,24 +189,37 @@ class MNPRCP_Portal_Content {
 	/**
 	 * Process a submitted add/edit form.
 	 *
-	 * @param array        $section Section definition.
-	 * @param WP_Post|null $post    Existing post, or null.
-	 * @param array        $fields  Field definitions.
-	 * @return array Either ['redirect' => 'created'|'updated'] or ['errors', 'values', 'core'].
+	 * @param array        $section  Section definition.
+	 * @param WP_Post|null $post     Existing post, or null.
+	 * @param array        $fields   Field definitions.
+	 * @param string|false $as_draft "save" (Save as draft) or "submit" (Send for approval) to keep
+	 *                               the changes off the website; false to publish (since 1.5.0).
+	 * @param array|null   $draft    The item's current draft, if any (since 1.5.0).
+	 * @param bool         $approval Whether this person's changes need approval (since 1.5.0).
+	 * @return array Either ['redirect' => 'created'|'updated'|'draft'|'submitted', 'id'] or ['errors', 'values', 'core'].
 	 */
-	private static function handle_save( array $section, $post, array $fields ) {
-		// Media already on this item may be kept, whoever uploaded it.
+	private static function handle_save( array $section, $post, array $fields, $as_draft = false, $draft = null, $approval = false ) {
+		// Media already on this item (or in its draft) may be kept, whoever uploaded it.
+		$current     = array();
+		$draft_parts = array();
 		if ( $post ) {
-			$current = array();
-			foreach ( $fields as $field ) {
+			foreach ( MNPRCP_Values::with_companions( $fields ) as $field ) {
 				$current[ $field['name'] ] = MNPRCP_Values::get_post( $post->ID, $field );
 			}
 			MNPRCP_Values::allow_media_in( $fields, $current );
 			MNPRCP_Values::allow_media( get_post_thumbnail_id( $post ) );
+			if ( $draft ) {
+				$draft_values = MNPRCP_History::values_for( $fields, $draft['data'] );
+				MNPRCP_Values::allow_media_in( $fields, $draft_values );
+				if ( ! empty( $draft['data']['thumbnail'] ) ) {
+					MNPRCP_Values::allow_media( (int) $draft['data']['thumbnail'] );
+				}
+				$draft_parts = array( isset( $draft['data']['content'] ) ? (string) $draft['data']['content'] : '', $draft_values );
+			}
 		}
 
 		// Formatted text keeps to what the toolbar can create, plus anything this item already uses.
-		MNPRCP_Rich_Text::start( $post ? array( $post->post_content, $current ) : array() );
+		MNPRCP_Rich_Text::start( $post ? array_merge( array( $post->post_content, $current ), $draft_parts ) : array() );
 
 		$errors   = array();
 		$nonce_ok = isset( $_POST['_mnprcp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_mnprcp_nonce'] ) ), 'mnprcp_edit_' . $section['key'] . '_' . ( $post ? $post->ID : 0 ) );
@@ -245,7 +296,40 @@ class MNPRCP_Portal_Content {
 		}
 
 		$title = $section['supports']['title'] ? $core['title'] : self::auto_title( $section, $prepared['values'] );
-		$data  = array(
+
+		// A draft: what's live stays as it is until the draft is published.
+		if ( $as_draft && $post ) {
+			$snapshot = array(
+				'title'  => $title,
+				'values' => $prepared['values'],
+			);
+			if ( $section['supports']['editor'] ) {
+				$snapshot['content'] = $core['content'];
+			}
+			if ( $section['supports']['thumbnail'] ) {
+				$snapshot['thumbnail'] = (int) $core['thumbnail'];
+			}
+			if ( 'submit' === $as_draft ) {
+				MNPRCP_Drafts::submit( 'post', $post->ID, $snapshot );
+				return array(
+					'redirect' => 'submitted',
+					'id'       => $post->ID,
+				);
+			}
+			MNPRCP_Drafts::save( 'post', $post->ID, $snapshot );
+			return array(
+				'redirect' => 'draft',
+				'id'       => $post->ID,
+			);
+		}
+
+		// New or not-yet-live entries that need approval wait for it, hidden from the website.
+		$waiting = $approval && ( ! $post || ! in_array( $post->post_status, array( 'publish', 'future' ), true ) );
+		if ( $waiting ) {
+			$core['status'] = 'pending';
+		}
+
+		$data = array(
 			'post_type'   => $section['post_type'],
 			'post_title'  => $title,
 			'post_status' => $core['status'],
@@ -259,6 +343,7 @@ class MNPRCP_Portal_Content {
 			if ( 'future' === $post->post_status && 'publish' === $core['status'] ) {
 				$data['post_status'] = 'future';
 			}
+			MNPRCP_History::baseline_post( $post, $section );
 			$result = wp_update_post( wp_slash( $data ), true );
 		} else {
 			$data['post_author'] = get_current_user_id();
@@ -293,7 +378,32 @@ class MNPRCP_Portal_Content {
 		 */
 		do_action( 'mnprcp_portal_saved', $saved_id, $section, ! $post );
 
-		return array( 'redirect' => $post ? 'updated' : 'created' );
+		// Publishing replaces any draft.
+		if ( $post ) {
+			MNPRCP_Drafts::published_from_form( 'post', $post->ID );
+		}
+
+		if ( $waiting ) {
+			/**
+			 * Fires after a new (or not yet live) entry has been sent for approval.
+			 *
+			 * @since 1.5.0
+			 *
+			 * @param int   $post_id Post ID.
+			 * @param array $section Section definition.
+			 * @param bool  $created Whether the entry was new.
+			 */
+			do_action( 'mnprcp_entry_submitted', $saved_id, $section, ! $post );
+			return array(
+				'redirect' => 'submitted',
+				'id'       => $saved_id,
+			);
+		}
+
+		return array(
+			'redirect' => $post ? 'updated' : 'created',
+			'id'       => $saved_id,
+		);
 	}
 
 	/**
@@ -304,7 +414,7 @@ class MNPRCP_Portal_Content {
 	 */
 	public static function delete( array $section, $post_id ) {
 		$post = get_post( $post_id );
-		if ( ! MNPRCP_Roles::can_edit_post( $post, $section ) ) {
+		if ( ! MNPRCP_Roles::can_edit_post( $post, $section ) || ! self::can_delete( $post, $section ) ) {
 			MNPRCP_Portal_View::render( 'not-found', array( 'title' => __( 'Page not found', 'mnpr-client-portal' ) ), 404 );
 		}
 
@@ -348,50 +458,77 @@ class MNPRCP_Portal_Content {
 	public static function page( array $page ) {
 		$fields = $page['fields'];
 		$values = array();
-		foreach ( $fields as $field ) {
+		foreach ( MNPRCP_Values::with_companions( $fields ) as $field ) {
 			$values[ $field['name'] ] = MNPRCP_Values::get_page( $page, $field );
 		}
 		$errors = array();
 		MNPRCP_Values::allow_media_in( $fields, $values );
+		$draft = MNPRCP_Drafts::get( 'page', $page['key'] );
+		if ( $draft ) {
+			$draft_values = MNPRCP_History::values_for( $fields, $draft['data'] );
+			MNPRCP_Values::allow_media_in( $fields, $draft_values );
+			$rich_allowed = array( $values, $draft_values );
+			$values       = $draft_values;
+		} else {
+			$rich_allowed = $values;
+		}
+
+		$approval = MNPRCP_Drafts::needs_approval( 'page', $page['key'] );
 
 		if ( MNPRCP_Portal::is_post() ) {
+			$draft_action = self::draft_action();
+			// Someone whose changes need approval can't publish: publishing sends them for approval.
+			if ( $approval && '' === $draft_action ) {
+				$draft_action = 'submit';
+			}
 			if ( ! ( isset( $_POST['_mnprcp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_mnprcp_nonce'] ) ), 'mnprcp_page_' . $page['key'] ) ) ) {
 				$errors['_form'] = array( __( 'Your session timed out, so nothing was saved. Please try again.', 'mnpr-client-portal' ) );
+			} elseif ( 'discard' === $draft_action ) {
+				MNPRCP_Drafts::discard( 'page', $page['key'] );
+				MNPRCP_Portal::redirect( $page['key'], array( 'saved' => 'discarded' ) );
 			} else {
 				$input = isset( $_POST['mnprcp'] ) && is_array( $_POST['mnprcp'] ) ? wp_unslash( $_POST['mnprcp'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Each value is sanitised by its field type in MNPRCP_Values::prepare().
 				$files = isset( $_FILES['mnprcp_files'] ) ? MNPRCP_Uploads::tree( $_FILES['mnprcp_files'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 				MNPRCP_Uploads::merge( $fields, $input, $files, 0, $errors );
 
-				MNPRCP_Rich_Text::start( $values );
+				MNPRCP_Rich_Text::start( $rich_allowed );
 				try {
 					$prepared = MNPRCP_Values::prepare( $fields, $input );
 					foreach ( $prepared['errors'] as $name => $msgs ) {
 						$errors[ $name ] = array_merge( isset( $errors[ $name ] ) ? $errors[ $name ] : array(), $msgs );
 					}
 					$values = $prepared['values'];
-					if ( ! $errors ) {
+					if ( ! $errors && 'save' === $draft_action ) {
+						MNPRCP_Drafts::save( 'page', $page['key'], array( 'values' => $prepared['values'] ) );
+					} elseif ( ! $errors && 'submit' === $draft_action ) {
+						MNPRCP_Drafts::submit( 'page', $page['key'], array( 'values' => $prepared['values'] ) );
+					} elseif ( ! $errors ) {
 						MNPRCP_Values::save_page( $page, $prepared['values'] );
+						MNPRCP_Drafts::published_from_form( 'page', $page['key'] );
 					}
 				} finally {
 					MNPRCP_Rich_Text::stop();
 				}
 				if ( ! $errors ) {
-					MNPRCP_Portal::redirect( $page['key'], array( 'saved' => 'updated' ) );
+					MNPRCP_Portal::redirect( $page['key'], array( 'saved' => self::saved_word( $draft_action ) ) );
 				}
 			}
 		}
+		$errors = self::with_query_error( $errors );
 
 		MNPRCP_Portal_View::render(
 			'page',
 			array(
-				'title'  => $page['label'],
-				'nav'    => 'page-' . $page['key'],
-				'page'   => $page,
-				'fields' => $fields,
-				'values' => $values,
-				'errors' => $errors,
-				'notice' => self::notice_from_query(),
-				'saved'  => MNPRCP_Values::page_saved_time( $page ),
+				'title'    => $page['label'],
+				'nav'      => 'page-' . $page['key'],
+				'page'     => $page,
+				'fields'   => $fields,
+				'values'   => $values,
+				'errors'   => $errors,
+				'notice'   => self::notice_from_query(),
+				'saved'    => MNPRCP_Values::page_saved_time( $page ),
+				'draft'    => $draft,
+				'approval' => $approval,
 			)
 		);
 	}
@@ -407,21 +544,39 @@ class MNPRCP_Portal_Content {
 		}
 
 		$values = array();
-		foreach ( $fields as $field ) {
+		foreach ( MNPRCP_Values::with_companions( $fields ) as $field ) {
 			$values[ $field['name'] ] = MNPRCP_Values::get_site( $field );
 		}
 		$errors = array();
 		MNPRCP_Values::allow_media_in( $fields, $values );
+		$draft = MNPRCP_Drafts::get( 'site', 'site' );
+		if ( $draft ) {
+			$draft_values = MNPRCP_History::values_for( $fields, $draft['data'] );
+			MNPRCP_Values::allow_media_in( $fields, $draft_values );
+			$rich_allowed = array( $values, $draft_values );
+			$values       = $draft_values;
+		} else {
+			$rich_allowed = $values;
+		}
+
+		$approval = MNPRCP_Drafts::needs_approval( 'site', 'site' );
 
 		if ( MNPRCP_Portal::is_post() ) {
+			$draft_action = self::draft_action();
+			if ( $approval && '' === $draft_action ) {
+				$draft_action = 'submit';
+			}
 			if ( ! ( isset( $_POST['_mnprcp_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_mnprcp_nonce'] ) ), 'mnprcp_site_details' ) ) ) {
 				$errors['_form'] = array( __( 'Your session timed out, so nothing was saved. Please try again.', 'mnpr-client-portal' ) );
+			} elseif ( 'discard' === $draft_action ) {
+				MNPRCP_Drafts::discard( 'site', 'site' );
+				MNPRCP_Portal::redirect( 'site-details', array( 'saved' => 'discarded' ) );
 			} else {
 				$input = isset( $_POST['mnprcp'] ) && is_array( $_POST['mnprcp'] ) ? wp_unslash( $_POST['mnprcp'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- Each value is sanitised by its field type in MNPRCP_Values::prepare().
 				$files = isset( $_FILES['mnprcp_files'] ) ? MNPRCP_Uploads::tree( $_FILES['mnprcp_files'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 				MNPRCP_Uploads::merge( $fields, $input, $files, 0, $errors );
 
-				MNPRCP_Rich_Text::start( $values );
+				MNPRCP_Rich_Text::start( $rich_allowed );
 				try {
 					$prepared = MNPRCP_Values::prepare( $fields, $input );
 					foreach ( $prepared['errors'] as $name => $msgs ) {
@@ -429,29 +584,105 @@ class MNPRCP_Portal_Content {
 					}
 					$values = $prepared['values'];
 
-					if ( ! $errors ) {
+					if ( ! $errors && 'save' === $draft_action ) {
+						MNPRCP_Drafts::save( 'site', 'site', array( 'values' => $prepared['values'] ) );
+					} elseif ( ! $errors && 'submit' === $draft_action ) {
+						MNPRCP_Drafts::submit( 'site', 'site', array( 'values' => $prepared['values'] ) );
+					} elseif ( ! $errors ) {
 						MNPRCP_Values::save_site( $prepared['values'] );
+						MNPRCP_Drafts::published_from_form( 'site', 'site' );
 					}
 				} finally {
 					MNPRCP_Rich_Text::stop();
 				}
 				if ( ! $errors ) {
-					MNPRCP_Portal::redirect( 'site-details', array( 'saved' => 'updated' ) );
+					MNPRCP_Portal::redirect( 'site-details', array( 'saved' => self::saved_word( $draft_action ) ) );
 				}
 			}
 		}
+		$errors = self::with_query_error( $errors );
 
 		MNPRCP_Portal_View::render(
 			'site-details',
 			array(
-				'title'  => $config['site_details']['label'],
-				'nav'    => 'site-details',
-				'fields' => $fields,
-				'values' => $values,
-				'errors' => $errors,
-				'notice' => self::notice_from_query(),
+				'title'    => $config['site_details']['label'],
+				'nav'      => 'site-details',
+				'fields'   => $fields,
+				'values'   => $values,
+				'errors'   => $errors,
+				'notice'   => self::notice_from_query(),
+				'draft'    => $draft,
+				'approval' => $approval,
 			)
 		);
+	}
+
+	/**
+	 * Whether the current user may delete an entry through the portal.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param WP_Post $post    Post.
+	 * @param array   $section Section definition.
+	 * @return bool
+	 */
+	public static function can_delete( $post, array $section ) {
+		/**
+		 * Filters whether the current user may delete an entry through the
+		 * portal (Pro stops clients deleting live entries in lists that need approval).
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param bool    $allowed Whether allowed.
+		 * @param WP_Post $post    Post.
+		 * @param array   $section Section definition.
+		 */
+		return (bool) apply_filters( 'mnprcp_can_delete_entry', true, $post, $section );
+	}
+
+	/**
+	 * The ?saved= word after a save: "draft", "submitted" or "updated".
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param string $action Draft action.
+	 * @return string
+	 */
+	private static function saved_word( $action ) {
+		if ( 'save' === $action ) {
+			return 'draft';
+		}
+		return 'submit' === $action ? 'submitted' : 'updated';
+	}
+
+	/**
+	 * Which draft button was pressed: "save" (Save as draft), "discard"
+	 * (Discard draft), "submit" (Send for approval) or "" (publish).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @return string
+	 */
+	private static function draft_action() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The form's nonce is checked by the caller.
+		$action = isset( $_POST['mnprcp_draft'] ) ? sanitize_key( wp_unslash( $_POST['mnprcp_draft'] ) ) : '';
+		return in_array( $action, array( 'save', 'discard', 'submit' ), true ) ? $action : '';
+	}
+
+	/**
+	 * Add an error passed back after a redirect (publishing from the preview bar failed).
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array $errors Errors so far.
+	 * @return array
+	 */
+	private static function with_query_error( array $errors ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks a message to show.
+		if ( isset( $_GET['draft'] ) && 'publish-failed' === sanitize_key( wp_unslash( $_GET['draft'] ) ) && ! isset( $errors['_form'] ) ) {
+			$errors['_form'] = array( __( 'Your changes couldn\'t be published, because some of them no longer fit the fields as they are now. Please check them here and publish again.', 'mnpr-client-portal' ) );
+		}
+		return $errors;
 	}
 
 	/**
@@ -524,6 +755,24 @@ class MNPRCP_Portal_Content {
 		// phpcs:disable WordPress.Security.NonceVerification
 		if ( isset( $_GET['saved'] ) ) {
 			$saved = sanitize_key( $_GET['saved'] );
+			if ( 'restored' === $saved ) {
+				return __( 'Earlier version restored.', 'mnpr-client-portal' );
+			}
+			if ( 'approved' === $saved ) {
+				return __( 'Approved and published. It\'s live on the website now, and they\'ve been emailed.', 'mnpr-client-portal' );
+			}
+			if ( 'submitted' === $saved ) {
+				return __( 'Sent for approval. Visitors still see the live version until your changes are approved.', 'mnpr-client-portal' );
+			}
+			if ( 'draft' === $saved ) {
+				return __( 'Draft saved. Visitors still see the live version. Use Preview to see your changes on the website.', 'mnpr-client-portal' );
+			}
+			if ( 'discarded' === $saved ) {
+				return __( 'Draft discarded. What\'s live hasn\'t changed.', 'mnpr-client-portal' );
+			}
+			if ( 'published' === $saved ) {
+				return __( 'Changes published. They\'re live on the website now.', 'mnpr-client-portal' );
+			}
 			return 'created' === $saved ? __( 'Added.', 'mnpr-client-portal' ) : __( 'Changes saved.', 'mnpr-client-portal' );
 		}
 		if ( isset( $_GET['deleted'] ) ) {

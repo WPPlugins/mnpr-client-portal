@@ -36,6 +36,134 @@ class MNPRCP_Values {
 	private static $allowed_media = array();
 
 	/**
+	 * Name ending for an image's mobile version (since 1.5.0).
+	 */
+	const MOBILE = '__mobile';
+
+	/**
+	 * Name ending for an image's focus point (since 1.5.0).
+	 */
+	const FOCUS = '__focus';
+
+	/**
+	 * Hidden companion values of image fields: the mobile version (an image)
+	 * and the focus point ("37% 20%"), stored beside the image under its name
+	 * plus __mobile and __focus, when the field has those options switched on.
+	 *
+	 * They're handled like fields when saving, in version history and in
+	 * drafts, but aren't shown as fields of their own.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array $fields Field definitions.
+	 * @return array[] Companion field definitions.
+	 */
+	public static function companions( array $fields ) {
+		$out = array();
+		foreach ( $fields as $field ) {
+			if ( 'image' !== $field['type'] || ! empty( $field['companion'] ) ) {
+				continue;
+			}
+			$base = array(
+				'required'     => false,
+				'instructions' => '',
+				'default'      => '',
+				'width'        => 100,
+				'show_page'    => false,
+				'show_list'    => false,
+				'empty_text'   => '',
+				'format'       => '',
+				'of'           => $field['name'],
+			);
+			if ( ! empty( $field['mobile_version'] ) ) {
+				$out[] = array_merge(
+					$field,
+					$base,
+					array(
+						'name'           => $field['name'] . self::MOBILE,
+						/* translators: %s: image field label. */
+						'label'          => sprintf( __( '%s (mobile version)', 'mnpr-client-portal' ), $field['label'] ),
+						'mobile_version' => false,
+						'crop_position'  => false,
+						'companion'      => 'mobile',
+					)
+				);
+			}
+			if ( ! empty( $field['crop_position'] ) ) {
+				$text  = MNPRCP_Field_Types::get( 'text' );
+				$out[] = array_merge(
+					$text ? $text->settings() : array(),
+					$base,
+					array(
+						'name'      => $field['name'] . self::FOCUS,
+						/* translators: %s: image field label. */
+						'label'     => sprintf( __( '%s (focus point)', 'mnpr-client-portal' ), $field['label'] ),
+						'type'      => 'text',
+						'companion' => 'focus',
+					)
+				);
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Fields plus their hidden companions.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array $fields Field definitions.
+	 * @return array
+	 */
+	public static function with_companions( array $fields ) {
+		$companions = self::companions( $fields );
+		return $companions ? array_merge( $fields, $companions ) : $fields;
+	}
+
+	/**
+	 * A focus point in the stored form "37% 20%", or "" when it isn't one.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	public static function clean_focus( $value ) {
+		if ( ! is_string( $value ) || ! preg_match( '/^\s*(\d{1,3}(?:\.\d+)?)%?\s+(\d{1,3}(?:\.\d+)?)%?\s*$/', $value, $m ) ) {
+			return '';
+		}
+		return sprintf( '%d%% %d%%', min( 100, (int) round( (float) $m[1] ) ), min( 100, (int) round( (float) $m[2] ) ) );
+	}
+
+	/**
+	 * An image field's mobile version and focus point, for showing it.
+	 *
+	 * @since 1.5.0
+	 *
+	 * @param array    $field Image field.
+	 * @param callable $get   Reads a value: receives a field definition, returns its value.
+	 * @return array mobile (attachment ID or 0) and focus ("37% 20%" or "").
+	 */
+	public static function image_extras( array $field, $get ) {
+		$out = array(
+			'mobile' => 0,
+			'focus'  => '',
+		);
+		if ( 'image' !== $field['type'] ) {
+			return $out;
+		}
+		foreach ( self::companions( array( $field ) ) as $companion ) {
+			$value = call_user_func( $get, $companion );
+			if ( 'mobile' === $companion['companion'] ) {
+				$out['mobile'] = absint( $value );
+			} else {
+				$out['focus'] = self::clean_focus( $value );
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Allow media IDs for this request.
 	 *
 	 * @param int|int[] $ids Attachment IDs.
@@ -55,7 +183,7 @@ class MNPRCP_Values {
 	 * @param array $values Values keyed by field name.
 	 */
 	public static function allow_media_in( array $fields, array $values ) {
-		foreach ( $fields as $field ) {
+		foreach ( self::with_companions( $fields ) as $field ) {
 			$value = isset( $values[ $field['name'] ] ) ? $values[ $field['name'] ] : null;
 			if ( in_array( $field['type'], array( 'image', 'file', 'gallery' ), true ) ) {
 				self::allow_media( is_array( $value ) ? $value : array( $value ) );
@@ -122,13 +250,21 @@ class MNPRCP_Values {
 	public static function prepare( array $fields, array $input ) {
 		$values = array();
 		$errors = array();
-		foreach ( $fields as $field ) {
+		foreach ( self::with_companions( $fields ) as $field ) {
 			$type = MNPRCP_Field_Types::get( $field['type'] );
 			if ( ! $type ) {
 				continue;
 			}
+			// Companion values (an image's mobile version and focus point) are only
+			// changed when they're sent, so saves that don't know about them keep them.
+			if ( ! empty( $field['companion'] ) && ! array_key_exists( $field['name'], $input ) ) {
+				continue;
+			}
 			$raw   = array_key_exists( $field['name'], $input ) ? $input[ $field['name'] ] : null;
 			$clean = $type->sanitize( $raw, $field );
+			if ( isset( $field['companion'] ) && 'focus' === $field['companion'] ) {
+				$clean = self::clean_focus( $clean );
+			}
 			$found = self::check( $field, $clean );
 
 			$values[ $field['name'] ] = $clean;
@@ -155,8 +291,10 @@ class MNPRCP_Values {
 		if ( $prepared['errors'] ) {
 			return $prepared['errors'];
 		}
-		foreach ( $section['fields'] as $field ) {
-			self::write_meta( $post_id, $field, $prepared['values'][ $field['name'] ] );
+		foreach ( self::with_companions( $section['fields'] ) as $field ) {
+			if ( array_key_exists( $field['name'], $prepared['values'] ) ) {
+				self::write_meta( $post_id, $field, $prepared['values'][ $field['name'] ] );
+			}
 		}
 
 		/**
@@ -182,7 +320,11 @@ class MNPRCP_Values {
 		if ( $prepared['errors'] ) {
 			return $prepared['errors'];
 		}
-		foreach ( $fields as $field ) {
+		MNPRCP_History::baseline( 'site', 'site', MNPRCP_History::site_snapshot() );
+		foreach ( self::with_companions( $fields ) as $field ) {
+			if ( ! array_key_exists( $field['name'], $prepared['values'] ) ) {
+				continue;
+			}
 			$value = $prepared['values'][ $field['name'] ];
 			$type  = MNPRCP_Field_Types::get( $field['type'] );
 			if ( $type->is_empty( $value ) && 'toggle' !== $field['type'] ) {
@@ -198,6 +340,8 @@ class MNPRCP_Values {
 		 * @param array $values Clean values keyed by field name.
 		 */
 		do_action( 'mnprcp_saved_site_values', $prepared['values'] );
+		// Recorded from what's stored, so values this save didn't send (an image's mobile version and focus point) are included.
+		MNPRCP_History::record( 'site', 'site', MNPRCP_History::site_snapshot() );
 		return array();
 	}
 
@@ -228,7 +372,11 @@ class MNPRCP_Values {
 		if ( $prepared['errors'] ) {
 			return $prepared['errors'];
 		}
-		foreach ( $page['fields'] as $field ) {
+		MNPRCP_History::baseline( 'page', $page['key'], MNPRCP_History::page_snapshot( $page ), self::page_saved_time( $page ) );
+		foreach ( self::with_companions( $page['fields'] ) as $field ) {
+			if ( ! array_key_exists( $field['name'], $prepared['values'] ) ) {
+				continue;
+			}
 			$value  = $prepared['values'][ $field['name'] ];
 			$type   = MNPRCP_Field_Types::get( $field['type'] );
 			$option = self::page_option( $page['key'], $field['name'] );
@@ -249,6 +397,7 @@ class MNPRCP_Values {
 		 * @param array $values Clean values keyed by field name.
 		 */
 		do_action( 'mnprcp_saved_page_values', $page, $prepared['values'] );
+		MNPRCP_History::record( 'page', $page['key'], MNPRCP_History::page_snapshot( $page ) );
 		return array();
 	}
 
@@ -262,6 +411,12 @@ class MNPRCP_Values {
 	 * @return mixed
 	 */
 	public static function get_page( array $page, array $field ) {
+		if ( MNPRCP_Preview::is_on() ) {
+			$draft = MNPRCP_Drafts::preview_value( 'page', $page['key'], $field, $found );
+			if ( $found ) {
+				return $draft;
+			}
+		}
 		$value = get_option( self::page_option( $page['key'], $field['name'] ), null );
 		return null === $value ? self::fallback( $field ) : $value;
 	}
@@ -303,6 +458,12 @@ class MNPRCP_Values {
 	 */
 	public static function get_post( $post_id, array $field ) {
 		$value = metadata_exists( 'post', $post_id, $field['name'] ) ? get_post_meta( $post_id, $field['name'], true ) : self::fallback( $field );
+		if ( MNPRCP_Preview::is_on() ) {
+			$draft = MNPRCP_Drafts::preview_value( 'post', (string) (int) $post_id, $field, $found );
+			if ( $found ) {
+				$value = $draft;
+			}
+		}
 
 		/**
 		 * Filters a field value read for a post, for example to read it from
@@ -324,6 +485,12 @@ class MNPRCP_Values {
 	 * @return mixed
 	 */
 	public static function get_site( array $field ) {
+		if ( MNPRCP_Preview::is_on() ) {
+			$draft = MNPRCP_Drafts::preview_value( 'site', 'site', $field, $found );
+			if ( $found ) {
+				return $draft;
+			}
+		}
 		$value = get_option( self::SITE_OPTION_PREFIX . $field['name'], null );
 		return null === $value ? self::fallback( $field ) : $value;
 	}

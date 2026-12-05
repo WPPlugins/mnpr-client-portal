@@ -65,7 +65,10 @@ function mnprcp_the_page_field( $page, $name, array $args = array() ) {
 	$page  = MNPRCP_Config::page( (string) $page );
 	$field = $page ? mnprcp_find_field( $page['fields'], $name ) : null;
 	if ( $field ) {
-		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_page( $page, $field ), $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
+		$get = static function ( $f ) use ( $page ) {
+			return MNPRCP_Values::get_page( $page, $f );
+		};
+		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_page( $page, $field ), array_merge( MNPRCP_Values::image_extras( $field, $get ), $args ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
 	}
 }
 
@@ -82,7 +85,10 @@ function mnprcp_the_field( $name, $post_id = null, array $args = array() ) {
 	$section = $post_id ? MNPRCP_Config::section_for_post_type( get_post_type( $post_id ) ) : null;
 	$field   = $section ? mnprcp_find_field( $section['fields'], $name ) : null;
 	if ( $field ) {
-		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_post( $post_id, $field ), $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
+		$get = static function ( $f ) use ( $post_id ) {
+			return MNPRCP_Values::get_post( $post_id, $f );
+		};
+		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_post( $post_id, $field ), array_merge( MNPRCP_Values::image_extras( $field, $get ), $args ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
 	}
 }
 
@@ -95,7 +101,7 @@ function mnprcp_the_field( $name, $post_id = null, array $args = array() ) {
 function mnprcp_the_site_detail( $name, array $args = array() ) {
 	$field = mnprcp_find_field( MNPRCP_Config::get()['site_details']['fields'], $name );
 	if ( $field ) {
-		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_site( $field ), $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
+		echo MNPRCP_Display::format( $field, MNPRCP_Values::get_site( $field ), array_merge( MNPRCP_Values::image_extras( $field, array( 'MNPRCP_Values', 'get_site' ) ), $args ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by the formatter.
 	}
 }
 

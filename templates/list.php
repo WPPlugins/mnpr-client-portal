@@ -67,6 +67,7 @@ $mnprcp_query   = $d['query'];
 <?php else : ?>
 	<ul class="mp-list mp-card">
 		<?php
+		$mnprcp_changed = MNPRCP_Drafts::posts_with_drafts( wp_list_pluck( $mnprcp_query->posts, 'ID' ) );
 		foreach ( $mnprcp_query->posts as $mnprcp_post ) :
 			$mnprcp_edit  = MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID );
 			$mnprcp_live  = 'publish' === $mnprcp_post->post_status;
@@ -112,10 +113,15 @@ $mnprcp_query   = $d['query'];
 						<span class="mp-list-title"><?php echo esc_html( '' !== $mnprcp_post->post_title ? $mnprcp_post->post_title : __( '(no title)', 'mnpr-client-portal' ) ); ?></span>
 						<span class="mp-list-meta"><?php echo esc_html( $mnprcp_meta ); ?></span>
 					</span>
+					<?php if ( $mnprcp_live && isset( $mnprcp_changed[ (int) $mnprcp_post->ID ] ) ) : ?>
+						<span class="mn-tag mn-tag-changes"><?php echo 'submitted' === $mnprcp_changed[ (int) $mnprcp_post->ID ] ? esc_html__( 'Waiting for approval', 'mnpr-client-portal' ) : esc_html__( 'Unpublished changes', 'mnpr-client-portal' ); ?></span>
+					<?php endif; ?>
 					<?php if ( $mnprcp_live ) : ?>
 						<span class="mn-tag mn-tag-live"><?php esc_html_e( 'Live', 'mnpr-client-portal' ); ?></span>
 					<?php elseif ( $mnprcp_later ) : ?>
 						<span class="mn-tag mn-tag-draft"><?php esc_html_e( 'Scheduled', 'mnpr-client-portal' ); ?></span>
+					<?php elseif ( 'pending' === $mnprcp_post->post_status ) : ?>
+						<span class="mn-tag mn-tag-changes"><?php esc_html_e( 'Waiting for approval', 'mnpr-client-portal' ); ?></span>
 					<?php else : ?>
 						<span class="mn-tag mn-tag-draft"><?php esc_html_e( 'Draft', 'mnpr-client-portal' ); ?></span>
 					<?php endif; ?>
@@ -129,7 +135,9 @@ $mnprcp_query   = $d['query'];
 						<?php if ( $mnprcp_view ) : ?>
 							<a class="mn-popover-item" href="<?php echo esc_url( $mnprcp_view ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'View on website', 'mnpr-client-portal' ); ?></a>
 						<?php endif; ?>
-						<a class="mn-popover-item is-danger" href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID . '/delete' ) ); ?>"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
+						<?php if ( MNPRCP_Portal_Content::can_delete( $mnprcp_post, $mnprcp_section ) ) : ?>
+							<a class="mn-popover-item is-danger" href="<?php echo esc_url( MNPRCP_Portal::url( $mnprcp_section['key'] . '/' . $mnprcp_post->ID . '/delete' ) ); ?>"><?php esc_html_e( 'Delete', 'mnpr-client-portal' ); ?></a>
+						<?php endif; ?>
 					</div>
 				</details>
 			</li>

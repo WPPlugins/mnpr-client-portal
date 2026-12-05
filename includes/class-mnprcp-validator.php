@@ -67,7 +67,7 @@ class MNPRCP_Validator {
 	 *
 	 * @var string[]
 	 */
-	const RESERVED_SECTION_KEYS = array( 'login', 'logout', 'lost_password', 'reset_password', 'account', 'site_details', 'assets', 'new' );
+	const RESERVED_SECTION_KEYS = array( 'login', 'logout', 'lost_password', 'reset_password', 'account', 'site_details', 'assets', 'new', 'preview' );
 
 	/**
 	 * Icons available for sections (the portal draws these).
@@ -214,6 +214,17 @@ class MNPRCP_Validator {
 			// The old default name becomes the new one; a name someone chose is kept.
 			$config['site_details']['label'] = 'Site details' === $label ? __( 'Business details', 'mnpr-client-portal' ) : $label;
 		}
+		$config['site_details']['preview_page'] = isset( $site['preview_page'] ) ? absint( $site['preview_page'] ) : 0;
+		/**
+		 * Filters the validated Business details settings (not the fields).
+		 * Add-ons can carry extra settings here.
+		 *
+		 * @since 1.5.0
+		 *
+		 * @param array $site Validated settings (label, preview_page).
+		 * @param array $raw  Raw Business details settings.
+		 */
+		$config['site_details']           = (array) apply_filters( 'mnprcp_validate_site_details', $config['site_details'], $site );
 		$config['site_details']['fields'] = self::fields(
 			isset( $site['fields'] ) ? $site['fields'] : array(),
 			__( 'Business details', 'mnpr-client-portal' ),
@@ -378,11 +389,13 @@ class MNPRCP_Validator {
 		}
 
 		$page = array(
-			'key'     => $key,
-			'label'   => $label,
-			'icon'    => isset( $raw['icon'] ) && in_array( $raw['icon'], self::ICONS, true ) ? $raw['icon'] : 'file',
-			'enabled' => array_key_exists( 'enabled', $raw ) ? (bool) $raw['enabled'] : true,
-			'fields'  => self::fields( isset( $raw['fields'] ) ? $raw['fields'] : array(), $where, $errors, 1 ),
+			'key'          => $key,
+			'label'        => $label,
+			'icon'         => isset( $raw['icon'] ) && in_array( $raw['icon'], self::ICONS, true ) ? $raw['icon'] : 'file',
+			'enabled'      => array_key_exists( 'enabled', $raw ) ? (bool) $raw['enabled'] : true,
+			// The website page preview opens on (since 1.5.0). The content can still appear anywhere.
+			'preview_page' => isset( $raw['preview_page'] ) ? absint( $raw['preview_page'] ) : 0,
+			'fields'       => self::fields( isset( $raw['fields'] ) ? $raw['fields'] : array(), $where, $errors, 1 ),
 		);
 
 		/**
@@ -459,7 +472,15 @@ class MNPRCP_Validator {
 				'instructions' => isset( $field['instructions'] ) ? sanitize_textarea_field( (string) $field['instructions'] ) : '',
 				'default'      => isset( $field['default'] ) && ( is_scalar( $field['default'] ) || is_array( $field['default'] ) ) ? $field['default'] : '',
 				'width'        => in_array( $width, array( 25, 33, 50, 66, 75, 100 ), true ) ? $width : 100,
+				// How it shows on the website (since 1.5.0): text when it's empty, and wording around it.
+				'empty_text'   => isset( $field['empty_text'] ) ? sanitize_text_field( (string) $field['empty_text'] ) : '',
+				'format'       => isset( $field['format'] ) ? sanitize_text_field( (string) $field['format'] ) : '',
 			);
+			if ( '' !== $clean['format'] && false === strpos( $clean['format'], '%value%' ) ) {
+				/* translators: %s: field description. */
+				$errors[]        = sprintf( __( '%s: the display format needs %%value%% where the value goes, for example "Doors %%value%%".', 'mnpr-client-portal' ), $fwhere );
+				$clean['format'] = '';
+			}
 			// Where a top-level field appears on the website (automatic display and lists).
 			if ( 1 === $depth ) {
 				$clean['show_page'] = isset( $field['show_page'] ) ? (bool) $field['show_page'] : true;
@@ -469,7 +490,7 @@ class MNPRCP_Validator {
 			// Type-specific settings.
 			$extra = array_diff_key( $field, $clean );
 			$clean = $type->normalize_settings( array_merge( $extra, $clean ), $errors, $fwhere );
-			$clean = array_intersect_key( $clean, array_flip( array_merge( array_keys( $type->settings() ), array( 'name', 'label', 'type', 'required', 'instructions', 'default', 'width', 'show_page', 'show_list' ) ) ) );
+			$clean = array_intersect_key( $clean, array_flip( array_merge( array_keys( $type->settings() ), array( 'name', 'label', 'type', 'required', 'instructions', 'default', 'width', 'show_page', 'show_list', 'empty_text', 'format' ) ) ) );
 
 			// Sub-fields for groups and repeaters.
 			if ( in_array( $type_name, array( 'group', 'repeater' ), true ) ) {

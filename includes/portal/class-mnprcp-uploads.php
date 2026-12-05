@@ -82,7 +82,7 @@ class MNPRCP_Uploads {
 	 * @param array $errors  Upload errors keyed by field name (added to).
 	 */
 	public static function merge( array $fields, array &$input, array $files, $post_id, array &$errors ) {
-		foreach ( $fields as $field ) {
+		foreach ( MNPRCP_Values::with_companions( $fields ) as $field ) {
 			$name = $field['name'];
 			if ( ! isset( $files[ $name ] ) ) {
 				continue;

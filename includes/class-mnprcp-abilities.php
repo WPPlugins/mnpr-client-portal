@@ -151,6 +151,10 @@ class MNPRCP_Abilities {
 			'type'                 => 'object',
 			'additionalProperties' => true,
 		);
+		$draft   = array(
+			'type'        => 'boolean',
+			'description' => 'Save the changes as a draft instead of publishing them. Visitors keep seeing what\'s live until the draft is published with publish-draft (or in the portal). A later draft replaces an earlier one. Use this when the person wants to check changes before they go live.',
+		);
 
 		return array(
 			'get-setup'           => array(
@@ -258,7 +262,7 @@ class MNPRCP_Abilities {
 			),
 			'save-field'          => array(
 				'label'       => __( 'Add or change a field', 'mnpr-client-portal' ),
-				'description' => 'Adds a field to a section or page (or to Business details with section "site_details"), or replaces the field with the same name. Field settings: name, label, type (see list-field-types), required, instructions, default, width (25, 33, 50, 66, 75 or 100), show_page, show_list, sub_fields for groups and repeaters, and the type\'s own settings such as choices. To rename a field, send old_name. Optional position (0 = first).',
+				'description' => 'Adds a field to a section or page (or to Business details with section "site_details"), or replaces the field with the same name. Field settings: name, label, type (see list-field-types), required, instructions, default, width (25, 33, 50, 66, 75 or 100), show_page, show_list, empty_text (shown on the website when the field is empty), format (wording around the value on the website, with %value% where it goes, such as "Doors %value%"; for short text, number, email, web address, phone, choice, switch, date and time fields), sub_fields for groups and repeaters, and the type\'s own settings such as choices. To rename a field, send old_name. Optional position (0 = first).',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -350,7 +354,7 @@ class MNPRCP_Abilities {
 			),
 			'get-page-content'    => array(
 				'label'       => __( 'Get a page\'s content', 'mnpr-client-portal' ),
-				'description' => 'Returns a page\'s fields and their current values.',
+				'description' => 'Returns a page\'s fields and their current (live) values, and its draft (unpublished changes) if it has one.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -367,18 +371,19 @@ class MNPRCP_Abilities {
 			),
 			'update-page-content' => array(
 				'label'       => __( 'Update a page\'s content', 'mnpr-client-portal' ),
-				'description' => 'Changes a page\'s values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid.',
+				'description' => 'Changes a page\'s values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid. Changes go live straight away unless as_draft is true. With as_draft, changes are added to the page\'s draft if it has one.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
-						'page'   => array(
+						'page'     => array(
 							'type'        => 'string',
 							'description' => 'Page key, as listed by get-setup.',
 						),
-						'values' => array_merge(
+						'values'   => array_merge(
 							$object,
 							array( 'description' => 'Values keyed by field name.' )
 						),
+						'as_draft' => $draft,
 					),
 					'required'             => array( 'page', 'values' ),
 					'additionalProperties' => false,
@@ -388,20 +393,21 @@ class MNPRCP_Abilities {
 			),
 			'get-site-details'    => array(
 				'label'       => __( 'Get Business details', 'mnpr-client-portal' ),
-				'description' => 'Returns the Business details (formerly Site details) fields and their current values (business name, phone, address, opening hours, logo and so on).',
+				'description' => 'Returns the Business details (formerly Site details) fields and their current (live) values (business name, phone, address, opening hours, logo and so on), and the draft (unpublished changes) if there is one.',
 				'readonly'    => true,
 				'execute'     => array( __CLASS__, 'get_site_details' ),
 			),
 			'update-site-details' => array(
 				'label'       => __( 'Update Business details', 'mnpr-client-portal' ),
-				'description' => 'Changes Business details (formerly Site details) values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid.',
+				'description' => 'Changes Business details (formerly Site details) values. Send only the fields to change, keyed by field name; others are left alone. Values use the formats from list-field-types. Nothing is saved if any value is invalid. Changes go live straight away unless as_draft is true. With as_draft, changes are added to the draft if there is one.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
-						'values' => array_merge(
+						'values'   => array_merge(
 							$object,
 							array( 'description' => 'Values keyed by field name.' )
 						),
+						'as_draft' => $draft,
 					),
 					'required'             => array( 'values' ),
 					'additionalProperties' => false,
@@ -439,7 +445,7 @@ class MNPRCP_Abilities {
 			),
 			'get-entry'           => array(
 				'label'       => __( 'Get an entry', 'mnpr-client-portal' ),
-				'description' => 'Returns one entry: title, content, status, main image, address on the website and every field value.',
+				'description' => 'Returns one entry: title, content, status, main image, address on the website and every field value (what\'s live), plus its draft (unpublished changes) if it has one.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -456,7 +462,7 @@ class MNPRCP_Abilities {
 			),
 			'save-entry'          => array(
 				'label'       => __( 'Add or change an entry', 'mnpr-client-portal' ),
-				'description' => 'Adds an entry to a section, or changes one when id is given. When changing, only what you send is changed. title is needed for new entries in sections with titles. content is used when the section has a description; thumbnail (media ID) when it has a main image. status is "publish" (default for new) or "draft". values are keyed by field name, in the formats from list-field-types. Nothing is saved if any value is invalid.',
+				'description' => 'Adds an entry to a section, or changes one when id is given. When changing, only what you send is changed. title is needed for new entries in sections with titles. content is used when the section has a description; thumbnail (media ID) when it has a main image. status is "publish" (default for new) or "draft" (hidden from the website). values are keyed by field name, in the formats from list-field-types. Nothing is saved if any value is invalid. as_draft (only for an existing entry that\'s live) saves the changes as unpublished changes instead, so the live entry stays as it is; status is ignored then.',
 				'input'       => array(
 					'type'                 => 'object',
 					'properties'           => array(
@@ -481,6 +487,7 @@ class MNPRCP_Abilities {
 							$object,
 							array( 'description' => 'Field values keyed by field name.' )
 						),
+						'as_draft'  => $draft,
 					),
 					'required'             => array( 'section' ),
 					'additionalProperties' => false,
@@ -505,6 +512,59 @@ class MNPRCP_Abilities {
 				'destructive' => true,
 				'idempotent'  => true,
 				'execute'     => array( __CLASS__, 'trash_entry' ),
+			),
+			'publish-draft'       => array(
+				'label'       => __( 'Publish a draft', 'mnpr-client-portal' ),
+				'description' => 'Publishes the unpublished changes (draft) of a page, the Business details or an entry, so they go live. What was live is kept in the version history. Give type "page" with page, type "site_details", or type "entry" with id.',
+				'input'       => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'type' => array(
+							'type' => 'string',
+							'enum' => array( 'page', 'site_details', 'entry' ),
+						),
+						'page' => array(
+							'type'        => 'string',
+							'description' => 'Page key, for type "page".',
+						),
+						'id'   => array(
+							'type'        => 'integer',
+							'minimum'     => 1,
+							'description' => 'Entry ID, for type "entry".',
+						),
+					),
+					'required'             => array( 'type' ),
+					'additionalProperties' => false,
+				),
+				'execute'     => array( __CLASS__, 'publish_draft' ),
+			),
+			'discard-draft'       => array(
+				'label'       => __( 'Discard a draft', 'mnpr-client-portal' ),
+				'description' => 'Throws away the unpublished changes (draft) of a page, the Business details or an entry. What\'s live stays as it is. The draft can\'t be got back. Give type "page" with page, type "site_details", or type "entry" with id. Needs confirm: true.',
+				'input'       => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'type'    => array(
+							'type' => 'string',
+							'enum' => array( 'page', 'site_details', 'entry' ),
+						),
+						'page'    => array(
+							'type'        => 'string',
+							'description' => 'Page key, for type "page".',
+						),
+						'id'      => array(
+							'type'        => 'integer',
+							'minimum'     => 1,
+							'description' => 'Entry ID, for type "entry".',
+						),
+						'confirm' => $confirm,
+					),
+					'required'             => array( 'type', 'confirm' ),
+					'additionalProperties' => false,
+				),
+				'destructive' => true,
+				'idempotent'  => true,
+				'execute'     => array( __CLASS__, 'discard_draft' ),
 			),
 			'add-media-from-url'  => array(
 				'label'       => __( 'Add media from a web address', 'mnpr-client-portal' ),
@@ -1024,6 +1084,8 @@ class MNPRCP_Abilities {
 			'fields'     => $page['fields'],
 			'values'     => (object) $values,
 			'last_saved' => MNPRCP_Values::page_saved_time( $page ),
+			'draft'      => self::draft_out( 'page', $page['key'], $page['fields'] ),
+			'portal'     => MNPRCP_Portal::url( $page['key'] ),
 		);
 	}
 
@@ -1057,6 +1119,11 @@ class MNPRCP_Abilities {
 			$values[ $field['name'] ] = MNPRCP_Values::get_page( $page, $field );
 		}
 		MNPRCP_Values::allow_media_in( $fields, $values );
+
+		if ( ! empty( $input['as_draft'] ) ) {
+			return self::save_values_draft( 'page', $page['key'], $fields, $values, $given );
+		}
+
 		$values = array_merge( $values, self::input_values( $fields, $given ) );
 
 		$errors = MNPRCP_Values::save_page( $page, $values );
@@ -1064,10 +1131,14 @@ class MNPRCP_Abilities {
 			return self::invalid_values( $errors );
 		}
 		$out = self::get_page_content( $input );
-		return array(
-			'ok'      => true,
-			'message' => 'Page saved.',
-			'values'  => $out['values'],
+		return self::with_draft_note(
+			array(
+				'ok'      => true,
+				'message' => 'Page saved. The changes are live.',
+				'values'  => $out['values'],
+			),
+			'page',
+			$page['key']
 		);
 	}
 
@@ -1092,6 +1163,8 @@ class MNPRCP_Abilities {
 			'label'  => $details['label'],
 			'fields' => $details['fields'],
 			'values' => (object) $values,
+			'draft'  => self::draft_out( 'site', 'site', $details['fields'] ),
+			'portal' => MNPRCP_Portal::url( 'site-details' ),
 		);
 	}
 
@@ -1117,6 +1190,11 @@ class MNPRCP_Abilities {
 			$values[ $field['name'] ] = MNPRCP_Values::get_site( $field );
 		}
 		MNPRCP_Values::allow_media_in( $fields, $values );
+
+		if ( ! empty( $input['as_draft'] ) ) {
+			return self::save_values_draft( 'site', 'site', $fields, $values, $given );
+		}
+
 		$values = array_merge( $values, self::input_values( $fields, $given ) );
 
 		$errors = MNPRCP_Values::save_site( $values );
@@ -1124,10 +1202,14 @@ class MNPRCP_Abilities {
 			return self::invalid_values( $errors );
 		}
 		$out = self::get_site_details();
-		return array(
-			'ok'      => true,
-			'message' => 'Business details saved.',
-			'values'  => $out['values'],
+		return self::with_draft_note(
+			array(
+				'ok'      => true,
+				'message' => 'Business details saved. The changes are live.',
+				'values'  => $out['values'],
+			),
+			'site',
+			'site'
 		);
 	}
 
@@ -1220,6 +1302,12 @@ class MNPRCP_Abilities {
 			return new WP_Error( 'mnprcp_unknown_fields', 'This section has no fields named: ' . implode( ', ', $extra ) . '. Use get-setup to see its fields.' );
 		}
 
+		// Drafts are for entries that are live on the website.
+		$as_draft = ! empty( $input['as_draft'] );
+		if ( $as_draft && ( ! $post || 'publish' !== $post->post_status ) ) {
+			return new WP_Error( 'mnprcp_draft_not_live', 'as_draft is only for an existing entry that\'s live on the website. This one isn\'t live yet, so save it normally (with status "draft" to keep it hidden).' );
+		}
+
 		// Start from what's stored (or the defaults), then apply the changes.
 		$values = array();
 		foreach ( $fields as $field ) {
@@ -1229,12 +1317,32 @@ class MNPRCP_Abilities {
 			MNPRCP_Values::allow_media_in( $fields, $values );
 			MNPRCP_Values::allow_media( get_post_thumbnail_id( $post ) );
 		}
+
+		// A new draft builds on the entry's existing draft, if it has one.
+		$base     = array(
+			'title'     => $post ? $post->post_title : '',
+			'content'   => $post ? $post->post_content : '',
+			'thumbnail' => $post ? (int) get_post_thumbnail_id( $post ) : 0,
+		);
+		$existing = $as_draft ? MNPRCP_Drafts::get( 'post', $post->ID ) : null;
+		if ( $existing ) {
+			$values = MNPRCP_History::values_for( $fields, $existing['data'] );
+			MNPRCP_Values::allow_media_in( $fields, $values );
+			foreach ( array( 'title', 'content', 'thumbnail' ) as $part ) {
+				if ( array_key_exists( $part, $existing['data'] ) ) {
+					$base[ $part ] = 'thumbnail' === $part ? (int) $existing['data'][ $part ] : (string) $existing['data'][ $part ];
+				}
+			}
+			if ( $base['thumbnail'] ) {
+				MNPRCP_Values::allow_media( $base['thumbnail'] );
+			}
+		}
 		$values = array_merge( $values, self::input_values( $fields, $given ) );
 
 		$core = array(
-			'title'     => isset( $input['title'] ) ? sanitize_text_field( (string) $input['title'] ) : ( $post ? $post->post_title : '' ),
-			'content'   => isset( $input['content'] ) ? wp_kses_post( (string) $input['content'] ) : ( $post ? $post->post_content : '' ),
-			'thumbnail' => isset( $input['thumbnail'] ) ? absint( $input['thumbnail'] ) : ( $post ? (int) get_post_thumbnail_id( $post ) : 0 ),
+			'title'     => isset( $input['title'] ) ? sanitize_text_field( (string) $input['title'] ) : $base['title'],
+			'content'   => isset( $input['content'] ) ? wp_kses_post( (string) $input['content'] ) : $base['content'],
+			'thumbnail' => isset( $input['thumbnail'] ) ? absint( $input['thumbnail'] ) : $base['thumbnail'],
 			'status'    => isset( $input['status'] ) ? ( 'draft' === $input['status'] ? 'draft' : 'publish' ) : ( $post && ! in_array( $post->post_status, array( 'publish', 'future' ), true ) ? 'draft' : 'publish' ),
 		);
 
@@ -1253,6 +1361,25 @@ class MNPRCP_Abilities {
 			return self::invalid_values( $errors );
 		}
 
+		if ( $as_draft ) {
+			$snapshot = array(
+				'title'  => $section['supports']['title'] ? $core['title'] : MNPRCP_Portal_Content::auto_title( $section, $prepared['values'] ),
+				'values' => $prepared['values'],
+			);
+			if ( $section['supports']['editor'] ) {
+				$snapshot['content'] = $core['content'];
+			}
+			if ( $section['supports']['thumbnail'] ) {
+				$snapshot['thumbnail'] = (int) $core['thumbnail'];
+			}
+			MNPRCP_Drafts::save( 'post', $post->ID, $snapshot );
+			$entry            = self::entry( $post, $section, true );
+			$entry['ok']      = true;
+			$entry['created'] = false;
+			$entry['message'] = 'Saved as a draft. The live entry hasn\'t changed. Publish it with publish-draft, or the person can preview and publish it from the portal (address in "portal").';
+			return $entry;
+		}
+
 		$data = array(
 			'post_type'   => $section['post_type'],
 			'post_title'  => $section['supports']['title'] ? $core['title'] : MNPRCP_Portal_Content::auto_title( $section, $prepared['values'] ),
@@ -1266,6 +1393,7 @@ class MNPRCP_Abilities {
 			if ( 'future' === $post->post_status && 'publish' === $core['status'] ) {
 				$data['post_status'] = 'future';
 			}
+			MNPRCP_History::baseline_post( $post, $section );
 			$result = wp_update_post( wp_slash( $data ), true );
 		} else {
 			$data['post_author'] = get_current_user_id();
@@ -1291,7 +1419,7 @@ class MNPRCP_Abilities {
 		$entry            = self::entry( get_post( $saved_id ), $section, true );
 		$entry['ok']      = true;
 		$entry['created'] = ! $post;
-		return $entry;
+		return $post ? self::with_draft_note( $entry, 'post', $post->ID ) : $entry;
 	}
 
 	/**
@@ -1320,6 +1448,160 @@ class MNPRCP_Abilities {
 			'id'      => $found['post']->ID,
 			'message' => 'Moved to the bin. It can be restored from the bin in wp-admin.',
 		);
+	}
+
+	/*
+	 * ---------------------------------------------------------------------
+	 * Drafts (since 1.5.0).
+	 * ---------------------------------------------------------------------
+	 */
+
+	/**
+	 * Which item a draft ability means.
+	 *
+	 * @param array $input Input with type, and page or id.
+	 * @return array|WP_Error array( type, key ) in the drafts' terms.
+	 */
+	private static function draft_item( $input ) {
+		$type = isset( $input['type'] ) ? (string) $input['type'] : '';
+		if ( 'site_details' === $type ) {
+			return array( 'site', 'site' );
+		}
+		if ( 'page' === $type ) {
+			$config = MNPRCP_Config::stored();
+			$index  = isset( $input['page'] ) ? self::page_index( $config, (string) $input['page'] ) : null;
+			return null === $index ? self::unknown_page() : array( 'page', $config['pages'][ $index ]['key'] );
+		}
+		if ( 'entry' === $type ) {
+			$found = self::find_entry( isset( $input['id'] ) ? (int) $input['id'] : 0 );
+			return is_wp_error( $found ) ? $found : array( 'post', (string) $found['post']->ID );
+		}
+		return new WP_Error( 'mnprcp_unknown_type', 'type must be "page", "site_details" or "entry".' );
+	}
+
+	/**
+	 * Publish a draft.
+	 *
+	 * @param array $input Input.
+	 * @return array|WP_Error
+	 */
+	public static function publish_draft( $input ) {
+		$item = self::draft_item( $input );
+		if ( is_wp_error( $item ) ) {
+			return $item;
+		}
+		if ( ! MNPRCP_Drafts::get( $item[0], $item[1] ) ) {
+			return new WP_Error( 'mnprcp_no_draft', 'There\'s no draft to publish for that. Nothing was changed.', array( 'status' => 404 ) );
+		}
+		$errors = MNPRCP_Drafts::publish( $item[0], $item[1] );
+		if ( $errors ) {
+			return self::invalid_values( $errors );
+		}
+		return array(
+			'ok'      => true,
+			'message' => 'Draft published. The changes are live, and what was live before is kept in the version history.',
+		);
+	}
+
+	/**
+	 * Discard a draft.
+	 *
+	 * @param array $input Input.
+	 * @return array|WP_Error
+	 */
+	public static function discard_draft( $input ) {
+		if ( empty( $input['confirm'] ) ) {
+			return self::needs_confirm( 'This throws away the unpublished changes, and they can\'t be got back.' );
+		}
+		$item = self::draft_item( $input );
+		if ( is_wp_error( $item ) ) {
+			return $item;
+		}
+		$had = (bool) MNPRCP_Drafts::get( $item[0], $item[1] );
+		MNPRCP_Drafts::discard( $item[0], $item[1] );
+		return array(
+			'ok'      => true,
+			'message' => $had ? 'Draft discarded. What\'s live hasn\'t changed.' : 'There was no draft. Nothing was changed.',
+		);
+	}
+
+	/**
+	 * Save page or Business details changes as a draft, building on any
+	 * existing draft.
+	 *
+	 * @param string $type   "page" or "site".
+	 * @param string $key    Page key or "site".
+	 * @param array  $fields Field definitions.
+	 * @param array  $live   Live values.
+	 * @param array  $given  Changes sent.
+	 * @return array|WP_Error
+	 */
+	private static function save_values_draft( $type, $key, array $fields, array $live, array $given ) {
+		$values   = $live;
+		$existing = MNPRCP_Drafts::get( $type, $key );
+		if ( $existing ) {
+			$values = MNPRCP_History::values_for( $fields, $existing['data'] );
+			MNPRCP_Values::allow_media_in( $fields, $values );
+		}
+		$values = array_merge( $values, self::input_values( $fields, $given ) );
+
+		MNPRCP_Rich_Text::start( array( $live, $values ) );
+		try {
+			$prepared = MNPRCP_Values::prepare( $fields, $values );
+		} finally {
+			MNPRCP_Rich_Text::stop();
+		}
+		if ( $prepared['errors'] ) {
+			return self::invalid_values( $prepared['errors'] );
+		}
+		MNPRCP_Drafts::save( $type, $key, array( 'values' => $prepared['values'] ) );
+		return array(
+			'ok'      => true,
+			'message' => 'Saved as a draft. What\'s live hasn\'t changed. Publish it with publish-draft, or the person can preview and publish it from the portal (address in "portal").',
+			'draft'   => (object) $prepared['values'],
+			'portal'  => 'page' === $type ? MNPRCP_Portal::url( $key ) : MNPRCP_Portal::url( 'site-details' ),
+		);
+	}
+
+	/**
+	 * A draft as returned to agents.
+	 *
+	 * @param string $type   "page", "site" or "post".
+	 * @param string $key    Page key, "site" or post ID.
+	 * @param array  $fields Field definitions.
+	 * @return array|null
+	 */
+	private static function draft_out( $type, $key, array $fields ) {
+		$draft = MNPRCP_Drafts::get( $type, $key );
+		if ( ! $draft ) {
+			return null;
+		}
+		$out = array(
+			'saved'  => gmdate( 'c', $draft['created'] ),
+			'by'     => MNPRCP_History::who( $draft ),
+			'values' => (object) MNPRCP_History::values_for( $fields, $draft['data'] ),
+		);
+		foreach ( array( 'title', 'content', 'thumbnail' ) as $part ) {
+			if ( array_key_exists( $part, $draft['data'] ) ) {
+				$out[ $part ] = $draft['data'][ $part ];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Mention a waiting draft after changing what's live directly.
+	 *
+	 * @param array  $result Result so far.
+	 * @param string $type   "page", "site" or "post".
+	 * @param string $key    Page key, "site" or post ID.
+	 * @return array
+	 */
+	private static function with_draft_note( array $result, $type, $key ) {
+		if ( MNPRCP_Drafts::get( $type, $key ) ) {
+			$result['draft_note'] = 'There are also unpublished changes (a draft) waiting. They weren\'t changed. Publishing that draft later would replace what you just saved, so check with the person: publish-draft, discard-draft, or save these changes with as_draft too.';
+		}
+		return $result;
 	}
 
 	/*
@@ -1642,6 +1924,7 @@ class MNPRCP_Abilities {
 		if ( $full ) {
 			$entry['content'] = $post->post_content;
 			$entry['portal']  = MNPRCP_Portal::url( $section['key'] . '/' . $post->ID );
+			$entry['draft']   = self::draft_out( 'post', $post->ID, $section['fields'] );
 		}
 		return $entry;
 	}

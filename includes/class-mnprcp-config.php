@@ -39,8 +39,9 @@ class MNPRCP_Config {
 			'sections'     => array(),
 			'pages'        => array(),
 			'site_details' => array(
-				'label'  => __( 'Business details', 'mnpr-client-portal' ),
-				'fields' => array(),
+				'label'        => __( 'Business details', 'mnpr-client-portal' ),
+				'preview_page' => 0,
+				'fields'       => array(),
 			),
 		);
 	}
